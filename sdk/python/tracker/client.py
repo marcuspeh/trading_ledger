@@ -8,8 +8,8 @@ retry/dead-letter handling.
 """
 
 import json
-import logging
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,6 +20,41 @@ from .errors import APIError
 _DEFAULT_TIMEOUT = 5.0
 _MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 _MAX_ERROR_BODY_CHARS = 512
+
+_DURATION_UNIT_SECONDS = {
+    "ns": 1e-9,
+    "us": 1e-6,
+    "\u00b5s": 1e-6,
+    "\u03bcs": 1e-6,
+    "ms": 1e-3,
+    "s": 1.0,
+    "m": 60.0,
+    "h": 3600.0,
+}
+_DURATION_PART_RE = re.compile(r"(\d+(?:\.\d+)?)(ns|us|\u00b5s|\u03bcs|ms|s|m|h)")
+
+
+def _parse_timeout(raw: str) -> Optional[float]:
+    """Parse Go duration syntax ("2s", "500ms") or plain seconds ("2.5")."""
+    text = raw.strip()
+    if not text:
+        return None
+    try:
+        seconds = float(text)
+    except ValueError:
+        seconds = None
+    if seconds is not None:
+        return seconds if seconds > 0 else None
+    pos = 0
+    total = 0.0
+    for m in _DURATION_PART_RE.finditer(text):
+        if m.start() != pos:
+            return None
+        total += float(m.group(1)) * _DURATION_UNIT_SECONDS[m.group(2)]
+        pos = m.end()
+    if pos != len(text) or total <= 0:
+        return None
+    return total
 
 
 def _truncate(text: str, limit: int) -> str:
@@ -38,28 +73,21 @@ class Client:
     def __init__(self, base_url: str, timeout: float = _DEFAULT_TIMEOUT) -> None:
         url = (base_url or "").strip().rstrip("/")
         if not url:
-            raise ValueError("base_url is required")
+            raise ValueError("ledger sdk: base_url is required")
         self._base_url = url
         self._timeout = timeout if timeout and timeout > 0 else _DEFAULT_TIMEOUT
 
     @classmethod
     def from_env(cls, environ: Optional[Mapping[str, str]] = None) -> "Client":
-        """Build a client from LEDGER_URL and LEDGER_TIMEOUT (seconds)."""
+        """Build a client from LEDGER_URL and LEDGER_TIMEOUT."""
         env = os.environ if environ is None else environ
         timeout = _DEFAULT_TIMEOUT
         raw = env.get("LEDGER_TIMEOUT", "").strip()
         if raw:
-            try:
-                value = float(raw)
-                if value <= 0:
-                    raise ValueError("must be positive")
-                timeout = value
-            except ValueError:
-                logging.getLogger("ledger").warning(
-                    "ledger sdk: invalid LEDGER_TIMEOUT; using default: value=%s default=%ss",
-                    raw,
-                    _DEFAULT_TIMEOUT,
-                )
+            parsed = _parse_timeout(raw)
+            if parsed is None:
+                raise ValueError("ledger sdk: invalid LEDGER_TIMEOUT %r" % raw)
+            timeout = parsed
         return cls(env.get("LEDGER_URL", ""), timeout)
 
     # --- write endpoints ---
@@ -76,6 +104,10 @@ class Client:
         self, account_id: str, positions: List[Mapping[str, Any]]
     ) -> Dict[str, Any]:
         """POST /ledger/positions/sync (replaces the account's positions)."""
+        if not str(account_id).strip():
+            raise ValueError("ledger sdk: account_id is required")
+        if positions is None:
+            positions = []
         return self._request(
             "POST",
             "/ledger/positions/sync",
@@ -98,6 +130,8 @@ class Client:
 
     def account_detail(self, account_id: str) -> Dict[str, Any]:
         """GET /ledger/accounts/{id}/detail."""
+        if not str(account_id).strip():
+            raise ValueError("ledger sdk: account_id is required")
         path = "/ledger/accounts/" + urllib.parse.quote(str(account_id), safe="") + "/detail"
         return self._request("GET", path)
 

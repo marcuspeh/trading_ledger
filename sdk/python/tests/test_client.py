@@ -194,13 +194,26 @@ class ClientTests(unittest.TestCase):
         self.assertIn("order_conflict", ctx.exception.body)
 
     def test_from_env_and_validation(self):
-        self.server.responses.append({"body": {"status": "ready"}})
-        client = Client.from_env({"LEDGER_URL": self.base_url + "/", "LEDGER_TIMEOUT": "2.5"})
+        self.server.responses.extend(
+            [{"body": {"status": "ready"}}, {"body": {"status": "ready"}}]
+        )
+        client = Client.from_env({"LEDGER_URL": self.base_url + "/", "LEDGER_TIMEOUT": "500ms"})
         self.assertEqual(client.health()["status"], "ready")
+        client2 = Client.from_env({"LEDGER_URL": self.base_url, "LEDGER_TIMEOUT": "2.5"})
+        self.assertEqual(client2.health()["status"], "ready")
         with self.assertRaises(ValueError):
             Client("")
         with self.assertRaises(ValueError):
             Client.from_env({})
+        with self.assertRaises(ValueError):
+            Client.from_env(
+                {"LEDGER_URL": self.base_url, "LEDGER_TIMEOUT": "not-a-duration"}
+            )
+        with self.assertRaises(ValueError):
+            self.client().account_detail("  ")
+        with self.assertRaises(ValueError):
+            self.client().sync_positions("", [])
+        self.assertEqual(len(self.requests()), 2)
 
 
 if __name__ == "__main__":

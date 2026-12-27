@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "trade-tracker"
-version = "0.1.0"
-description = "Plain HTTP client and async delivery worker for the trade_tracker API"
+name = "trade-tracker-ledger"
+version = "0.2.0"
+description = "Synchronous HTTP client for the Ledger API"
 requires-python = ">=3.9"
 dependencies = []
 

@@ -23,8 +23,10 @@ Trading Dashboard UI. It never places or modifies orders.
 - **`frontend/`** — Vite React + TypeScript + Tailwind dashboard served by
   nginx. Displays the portfolio summary (accounts, PnL, equity, status) and
   each account's equity curve, positions, orders and fills.
-- **`sdk/python/`** — standard-library-only synchronous client (`tracker`) for
-  the ledger API, intended for the Python Execution Worker.
+- **`sdk/go/`** — standard-library-only synchronous Go client (`ledger`) for
+  the ledger API.
+- **`sdk/python/`** — standard-library-only synchronous Python client
+  (`tracker`) for the ledger API, intended for the Python Execution Worker.
 - **MySQL** — existing shared MySQL 8 instance; schema `trade_tracker`.
 
 ## Repository Layout
@@ -34,6 +36,7 @@ trade_recorder/
 ├── backend/        # Go ledger service (Dockerfile, docker-compose.yml, .env.example, tests/)
 ├── frontend/       # Vite React dashboard UI (Dockerfile, docker-compose.yml, nginx.conf)
 ├── sdk/
+│   ├── go/         # Go client for the ledger API
 │   └── python/     # Python client for the ledger API
 ├── Makefile        # Convenience commands
 └── README.md
@@ -97,8 +100,9 @@ Frontend (`frontend/.env.example`):
 | `VITE_API_URL` | empty (same origin) | Optional API base URL baked into the build. |
 | `VITE_DEV_API_TARGET` | `http://localhost:8000` | Dev-server proxy target for `/ledger`. |
 
-Python SDK: `LEDGER_URL` (required, e.g. `http://ledger:8000`) and
-`LEDGER_TIMEOUT` (seconds, default `5.0`). See
+SDKs: `LEDGER_URL` (required, e.g. `http://ledger:8000`) and
+`LEDGER_TIMEOUT` (default `5s` / `5.0`). See
+[`sdk/go/README.md`](sdk/go/README.md) and
 [`sdk/python/README.md`](sdk/python/README.md).
 
 ## Running

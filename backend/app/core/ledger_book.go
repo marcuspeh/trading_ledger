@@ -10,13 +10,12 @@ import (
 )
 
 // Account ledger domain models from the infrastructure architecture spec §5:
-// orders, fills, positions and account_snapshots. This is the execution-ledger
-// book (broker-facing) kept alongside the trade journal in 001_initial_schema.
+// orders, fills, positions and account_snapshots.
 //
 // Values are exact decimal.Decimal (rounded half-up to 6 dp on persist), ids
 // and symbols are trimmed/normalized, and timestamps are UTC.
 
-// Ledger column size limits (see 001_initial_schema.sql §007–010).
+// Ledger column size limits (see 001_initial_schema.sql).
 const (
 	ledgerIDMaxLen       = 128
 	ledgerSymbolMaxLen   = 32
@@ -24,6 +23,38 @@ const (
 	ledgerTIFMaxLen      = 16
 	ledgerErrorMsgMaxLen = 65535
 )
+
+// MaxFutureSkew is the maximum amount a ledger timestamp may lie in the future
+// relative to the validation clock before it is rejected as absurdly
+// future-dated (24 hours tolerates broker clock drift and timezone mistakes).
+const MaxFutureSkew = 24 * time.Hour
+
+// ValidationError reports an invalid input field so services can map it to an
+// HTTP 400 with field-level details.
+type ValidationError struct {
+	Field   string
+	Message string
+}
+
+func (e *ValidationError) Error() string {
+	return fmt.Sprintf("%s: %s", e.Field, e.Message)
+}
+
+func invalid(field, message string) error {
+	return &ValidationError{Field: field, Message: message}
+}
+
+// validateTimestamp rejects zero timestamps and timestamps more than
+// MaxFutureSkew ahead of now.
+func validateTimestamp(field string, ts, now time.Time) error {
+	if ts.IsZero() {
+		return invalid(field, "timestamp is required")
+	}
+	if ts.After(now.Add(MaxFutureSkew)) {
+		return invalid(field, fmt.Sprintf("timestamp is too far in the future (max %s ahead)", MaxFutureSkew))
+	}
+	return nil
+}
 
 // OrderSide is an order/fill direction (orders.side, fills.side).
 type OrderSide string

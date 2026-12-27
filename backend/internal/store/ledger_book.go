@@ -7,6 +7,9 @@ import (
 	"github.com/marcuspeh/trade_recorder/backend/app/core"
 )
 
+// ErrNotFound is returned (wrapped) when a single row is expected and absent.
+var ErrNotFound = errors.New("services: not found")
+
 // ErrDuplicate is returned by an insert whose primary key already exists. It
 // lets the service retry a concurrent create transaction and apply the
 // idempotent replay/update path instead of failing the request.

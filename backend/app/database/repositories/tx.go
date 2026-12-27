@@ -1,20 +1,9 @@
-// Package repositories contains hand-written SQL queries for each table group.
+// Package repositories contains hand-written SQL queries for the ledger book
+// tables.
 //
 // Every repository is constructed with a Querier — either *sql.DB or *sql.Tx —
 // so the same methods work inside and outside a transaction. Services use
-// WithTx for multi-statement transactions and WithTrackerTx for ledger writes,
-// which locks the tracker row with SELECT ... FOR UPDATE to serialize writes
-// per tracker.
-//
-// Rows are scanned with the helpers in database/models: MySQL DECIMAL values
-// are scanned as strings and parsed with core.ParseDecimal, enums are cast to
-// their core types, JSON fields are decoded to []string or kept as
-// json.RawMessage, and timestamps are normalized to UTC.
-//
-// Soft-deleted rows (deleted_at IS NOT NULL) are excluded from every read
-// query unless the method is documented to include them (GetByID,
-// GetByExternalID, FindByExternalID, the includeDeleted flags, and
-// GetByIDIncludingDeleted-style existence checks used for 409 responses).
+// WithTx for multi-statement transactions.
 package repositories
 
 import (
@@ -22,8 +11,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/marcuspeh/trade_recorder/backend/app/core"
 )
 
 // ErrNotFound is returned (wrapped) when a query expected one row and found
@@ -67,19 +54,6 @@ func WithTx(ctx context.Context, db DB, fn func(tx *sql.Tx) error) (err error) {
 		return fmt.Errorf("repositories: commit tx: %w", err)
 	}
 	return nil
-}
-
-// WithTrackerTx runs fn in a transaction after locking the tracker row with
-// SELECT ... FOR UPDATE. This serializes every ledger write for one tracker.
-// It returns an error wrapping ErrNotFound when the tracker does not exist.
-func WithTrackerTx(ctx context.Context, db DB, trackerID string, fn func(tx *sql.Tx, tracker *core.Tracker) error) error {
-	return WithTx(ctx, db, func(tx *sql.Tx) error {
-		tracker, err := NewTrackerRepo(tx).LockForUpdate(ctx, trackerID)
-		if err != nil {
-			return err
-		}
-		return fn(tx, tracker)
-	})
 }
 
 // mapNotFound converts sql.ErrNoRows into a wrapped ErrNotFound naming what

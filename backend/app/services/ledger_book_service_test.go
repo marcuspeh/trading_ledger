@@ -3,6 +3,8 @@ package services
 import (
 	"context"
 	"errors"
+	"io"
+	"log/slog"
 	"testing"
 	"time"
 
@@ -11,6 +13,10 @@ import (
 	"github.com/marcuspeh/trade_recorder/backend/app/core"
 	"github.com/marcuspeh/trade_recorder/backend/internal/memstore"
 )
+
+func discardLogger() *slog.Logger {
+	return slog.New(slog.NewTextHandler(io.Discard, &slog.HandlerOptions{Level: slog.LevelError + 1}))
+}
 
 type ledgerBookHarness struct {
 	t     *testing.T

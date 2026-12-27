@@ -2,54 +2,43 @@ package repositories
 
 import (
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 )
 
-// These tests align the repository SQL constants with 001_initial_schema.sql
-// without needing a live MySQL server. They catch column typos and missing
-// soft-delete/audit columns at `go test` time; M1-12 exercises the SQL against
-// a real MySQL instance.
+// These tests align the repository SQL constants with
+// 001_initial_schema.sql without needing a live MySQL server. They catch
+// column typos at `go test` time.
 
 var createTableRE = regexp.MustCompile(`(?ms)^CREATE TABLE IF NOT EXISTS (\w+) \((.*?)^\) ENGINE=`)
 
 func loadSchemaColumns(t *testing.T) map[string]map[string]bool {
 	t.Helper()
-	paths, err := filepath.Glob("../migrations/*.sql")
+	raw, err := os.ReadFile("../migrations/001_initial_schema.sql")
 	if err != nil {
-		t.Fatalf("glob schema migrations: %v", err)
-	}
-	if len(paths) == 0 {
-		t.Fatal("no schema migration files found")
+		t.Fatalf("read schema: %v", err)
 	}
 	tables := make(map[string]map[string]bool)
-	for _, path := range paths {
-		raw, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatalf("read schema %s: %v", path, err)
-		}
-		for _, m := range createTableRE.FindAllStringSubmatch(string(raw), -1) {
-			table := m[1]
-			cols := make(map[string]bool)
-			for _, line := range strings.Split(m[2], "\n") {
-				line = strings.TrimSpace(line)
-				if line == "" || strings.HasPrefix(line, "--") {
-					continue
-				}
-				upper := strings.ToUpper(line)
-				if strings.HasPrefix(upper, "PRIMARY KEY") ||
-					strings.HasPrefix(upper, "UNIQUE KEY") ||
-					strings.HasPrefix(upper, "KEY ") ||
-					strings.HasPrefix(upper, "CONSTRAINT ") {
-					continue
-				}
-				field := strings.Fields(line)[0]
-				cols[strings.ToLower(strings.Trim(field, "`"))] = true
+	for _, m := range createTableRE.FindAllStringSubmatch(string(raw), -1) {
+		table := m[1]
+		cols := make(map[string]bool)
+		for _, line := range strings.Split(m[2], "\n") {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.HasPrefix(line, "--") {
+				continue
 			}
-			tables[table] = cols
+			upper := strings.ToUpper(line)
+			if strings.HasPrefix(upper, "PRIMARY KEY") ||
+				strings.HasPrefix(upper, "UNIQUE KEY") ||
+				strings.HasPrefix(upper, "KEY ") ||
+				strings.HasPrefix(upper, "CONSTRAINT ") {
+				continue
+			}
+			field := strings.Fields(line)[0]
+			cols[strings.ToLower(strings.Trim(field, "`"))] = true
 		}
+		tables[table] = cols
 	}
 	return tables
 }
@@ -80,198 +69,6 @@ func assertColumnsExist(t *testing.T, schema map[string]map[string]bool, table, 
 	}
 }
 
-func TestSchemaColumnListsMatchSchema(t *testing.T) {
-	schema := loadSchemaColumns(t)
-	if len(schema) == 0 {
-		t.Fatal("parsed no tables from 001_initial_schema.sql")
-	}
-	for _, table := range []string{
-		"trackers", "entries", "entry_sl_tp_history", "exits", "cash_flows",
-		"audit_log", "daily_closes", "tracker_daily", "market_days", "idempotency_keys",
-		"orders", "fills", "positions", "account_snapshots",
-	} {
-		if _, ok := schema[table]; !ok {
-			t.Errorf("schema is missing table %q", table)
-		}
-	}
-
-	lists := []struct {
-		table string
-		name  string
-		cols  string
-	}{
-		{"trackers", "trackerColumns", trackerColumns},
-		{"entries", "entryColumns", entryColumns},
-		{"entry_sl_tp_history", "entryHistoryColumns", entryHistoryColumns},
-		{"exits", "exitColumns", exitColumns},
-		{"cash_flows", "cashFlowColumns", cashFlowColumns},
-		{"audit_log", "auditColumns", auditColumns},
-		{"tracker_daily", "dailyColumns", dailyColumns},
-		{"daily_closes", "dailyCloseColumns", dailyCloseColumns},
-		{"market_days", "marketDayColumns", marketDayColumns},
-		{"idempotency_keys", "idempotencyColumns", idempotencyColumns},
-		{"orders", "orderColumns", orderColumns},
-		{"fills", "fillColumns", fillColumns},
-		{"positions", "positionColumns", positionColumns},
-		{"account_snapshots", "accountSnapshotColumns", accountSnapshotColumns},
-	}
-	for _, l := range lists {
-		assertColumnsExist(t, schema, l.table, l.name, parseColumnList(l.cols))
-	}
-}
-
-func TestStaticSQLInsertAndUpdateColumnsMatchSchema(t *testing.T) {
-	schema := loadSchemaColumns(t)
-
-	inserts := map[string]string{
-		"upsertTrackerSQL":         upsertTrackerSQL,
-		"insertEntrySQL":           insertEntrySQL,
-		"insertEntryHistorySQL":    insertEntryHistorySQL,
-		"insertExitSQL":            insertExitSQL,
-		"insertCashFlowSQL":        insertCashFlowSQL,
-		"insertAuditSQL":           insertAuditSQL,
-		"insertIdempotencySQL":     insertIdempotencySQL,
-		"reserveIdempotencySQL":    reserveIdempotencySQL,
-		"insertOrderSQL":           insertOrderSQL,
-		"insertFillSQL":            insertFillSQL,
-		"upsertPositionSQL":        upsertPositionSQL,
-		"insertAccountSnapshotSQL": insertAccountSnapshotSQL,
-	}
-	insertRE := regexp.MustCompile(`(?s)^INSERT INTO (\w+) \(([^)]*)\) VALUES`)
-	for name, sqlText := range inserts {
-		m := insertRE.FindStringSubmatch(sqlText)
-		if m == nil {
-			t.Errorf("%s: could not parse INSERT column list: %s", name, sqlText)
-			continue
-		}
-		assertColumnsExist(t, schema, m[1], name, parseColumnList(m[2]))
-	}
-
-	updates := map[string]string{
-		"updateTrackerUserSQL":    updateTrackerUserSQL,
-		"setDirtyFromSQL":         setDirtyFromSQL,
-		"clearDirtyFromSQL":       clearDirtyFromSQL,
-		"updateEntrySQL":          updateEntrySQL,
-		"updateEntryRemainingSQL": updateEntryRemainingSQL,
-		"softDeleteEntrySQL":      softDeleteEntrySQL,
-		"updateExitSQL":           updateExitSQL,
-		"softDeleteExitSQL":       softDeleteExitSQL,
-		"updateCashFlowSQL":       updateCashFlowSQL,
-		"softDeleteCashFlowSQL":   softDeleteCashFlowSQL,
-		"completeIdempotencySQL":  completeIdempotencySQL,
-		"updateOrderSQL":          updateOrderSQL,
-	}
-	updateRE := regexp.MustCompile(`(?s)^UPDATE (\w+) SET (.*?) WHERE`)
-	for name, sqlText := range updates {
-		m := updateRE.FindStringSubmatch(sqlText)
-		if m == nil {
-			t.Errorf("%s: could not parse UPDATE SET clause: %s", name, sqlText)
-			continue
-		}
-		var cols []string
-		for _, assign := range splitTopLevelCommas(m[2]) {
-			lhs := strings.TrimSpace(strings.SplitN(assign, "=", 2)[0])
-			cols = append(cols, strings.ToLower(strings.Trim(lhs, "`")))
-		}
-		assertColumnsExist(t, schema, m[1], name, cols)
-	}
-}
-
-func TestStaticSQLSelectColumnsMatchSchema(t *testing.T) {
-	schema := loadSchemaColumns(t)
-
-	selects := []struct {
-		name string
-		sql  string
-	}{
-		{"selectTrackerByIDSQL", selectTrackerByIDSQL},
-		{"selectTrackerByKeySQL", selectTrackerByKeySQL},
-		{"lockTrackerForUpdateSQL", lockTrackerForUpdateSQL},
-		{"selectEntryByIDSQL", selectEntryByIDSQL},
-		{"selectActiveEntryByIDSQL", selectActiveEntryByIDSQL},
-		{"selectEntryByExternalIDSQL", selectEntryByExternalIDSQL},
-		{"selectExitByIDSQL", selectExitByIDSQL},
-		{"selectActiveExitByIDSQL", selectActiveExitByIDSQL},
-		{"selectCashFlowByIDSQL", selectCashFlowByIDSQL},
-		{"selectCashFlowExternalIDSQL", selectCashFlowExternalIDSQL},
-		{"selectIdempotencySQL", selectIdempotencySQL},
-		{"selectOrderSQL", selectOrderSQL},
-		{"selectOrderForUpdateSQL", selectOrderForUpdateSQL},
-		{"listOrdersByAccountSQL", listOrdersByAccountSQL},
-		{"selectFillSQL", selectFillSQL},
-		{"listFillsByAccountSQL", listFillsByAccountSQL},
-		{"selectPositionsByAccountSQL", selectPositionsByAccountSQL},
-		{"listAccountSnapshotsByAccountSQL", listAccountSnapshotsByAccountSQL},
-	}
-	selectRE := regexp.MustCompile(`(?s)^SELECT (.+?) FROM (\w+)`)
-	for _, s := range selects {
-		m := selectRE.FindStringSubmatch(s.sql)
-		if m == nil {
-			t.Errorf("%s: could not parse SELECT: %s", s.name, s.sql)
-			continue
-		}
-		assertColumnsExist(t, schema, m[2], s.name, parseColumnList(m[1]))
-	}
-}
-
-func TestLatestDailyClosesSelectColumnsMatchSchema(t *testing.T) {
-	schema := loadSchemaColumns(t)
-	const fromMarker = " FROM daily_closes"
-	if !strings.HasPrefix(latestDailyClosesSQLPrefix, "SELECT ") || !strings.Contains(latestDailyClosesSQLPrefix, fromMarker) {
-		t.Fatalf("unexpected latestDailyClosesSQLPrefix: %s", latestDailyClosesSQLPrefix)
-	}
-	raw := latestDailyClosesSQLPrefix[len("SELECT "):strings.Index(latestDailyClosesSQLPrefix, fromMarker)]
-	var cols []string
-	for _, c := range strings.Split(raw, ",") {
-		c = strings.TrimSpace(c)
-		c = strings.TrimPrefix(c, "dc.")
-		c = strings.Trim(c, "`")
-		cols = append(cols, strings.ToLower(c))
-	}
-	assertColumnsExist(t, schema, "daily_closes", "latestDailyClosesSQL", cols)
-	assertColumnsExist(t, schema, "daily_closes", "latestDailyClosesSQL subquery",
-		[]string{"symbol", "trade_date"})
-}
-
-func TestSoftDeleteReadSQLFilters(t *testing.T) {
-	// Active-only reads of soft-deletable tables must filter deleted_at IS NULL.
-	activeOnly := []struct {
-		name string
-		sql  string
-	}{
-		{"selectActiveEntryByIDSQL", selectActiveEntryByIDSQL},
-		{"selectActiveExitByIDSQL", selectActiveExitByIDSQL},
-	}
-	for _, s := range activeOnly {
-		if !strings.Contains(s.sql, "deleted_at IS NULL") {
-			t.Errorf("%s must filter deleted_at IS NULL: %s", s.name, s.sql)
-		}
-	}
-
-	// Operations that explicitly include soft-deleted rows must not filter them
-	// out in the WHERE clause (the column may still appear in the SELECT list).
-	includeDeleted := []struct {
-		name string
-		sql  string
-	}{
-		{"selectEntryByIDSQL", selectEntryByIDSQL},
-		{"selectEntryByExternalIDSQL", selectEntryByExternalIDSQL},
-		{"selectExitByIDSQL", selectExitByIDSQL},
-		{"selectCashFlowByIDSQL", selectCashFlowByIDSQL},
-		{"selectCashFlowExternalIDSQL", selectCashFlowExternalIDSQL},
-	}
-	for _, s := range includeDeleted {
-		where := ""
-		if i := strings.Index(s.sql, "WHERE"); i >= 0 {
-			where = s.sql[i:]
-		}
-		if strings.Contains(where, "deleted_at IS NULL") {
-			t.Errorf("%s must include soft-deleted rows, but filters deleted_at: %s", s.name, s.sql)
-		}
-	}
-}
-
-// splitTopLevelCommas splits s on commas that are not inside parentheses.
 func splitTopLevelCommas(s string) []string {
 	var out []string
 	depth, start := 0, 0
@@ -294,29 +91,85 @@ func splitTopLevelCommas(s string) []string {
 	return out
 }
 
-func TestStaticSQLDeleteWhereColumnsMatchSchema(t *testing.T) {
+func TestSchemaTablesAndColumnLists(t *testing.T) {
+	schema := loadSchemaColumns(t)
+	if len(schema) == 0 {
+		t.Fatal("parsed no tables from 001_initial_schema.sql")
+	}
+	for _, table := range []string{"orders", "fills", "positions", "account_snapshots"} {
+		if _, ok := schema[table]; !ok {
+			t.Errorf("schema is missing table %q", table)
+		}
+	}
+	lists := []struct {
+		table string
+		name  string
+		cols  string
+	}{
+		{"orders", "orderColumns", orderColumns},
+		{"fills", "fillColumns", fillColumns},
+		{"positions", "positionColumns", positionColumns},
+		{"account_snapshots", "accountSnapshotColumns", accountSnapshotColumns},
+	}
+	for _, l := range lists {
+		assertColumnsExist(t, schema, l.table, l.name, parseColumnList(l.cols))
+	}
+}
+
+func TestStaticSQLColumnsMatchSchema(t *testing.T) {
 	schema := loadSchemaColumns(t)
 
-	deletes := map[string]string{
-		"releaseIdempotencySQL":      releaseIdempotencySQL,
-		"releaseStaleIdempotencySQL": releaseStaleIdempotencySQL,
+	insertRE := regexp.MustCompile(`(?s)^INSERT INTO (\w+) \(([^)]*)\) VALUES`)
+	inserts := map[string]string{
+		"insertOrderSQL":           insertOrderSQL,
+		"insertFillSQL":            insertFillSQL,
+		"upsertPositionSQL":        upsertPositionSQL,
+		"insertAccountSnapshotSQL": insertAccountSnapshotSQL,
 	}
-	prefix := "DELETE FROM idempotency_keys WHERE "
-	colRE := regexp.MustCompile("`?([a-z_]+)`?\\s*(?:=|<=)")
-	for name, sqlText := range deletes {
-		if !strings.HasPrefix(sqlText, prefix) {
-			t.Errorf("%s: unexpected DELETE form: %s", name, sqlText)
+	for name, sqlText := range inserts {
+		m := insertRE.FindStringSubmatch(sqlText)
+		if m == nil {
+			t.Errorf("%s: could not parse INSERT column list: %s", name, sqlText)
 			continue
 		}
-		where := strings.TrimPrefix(sqlText, prefix)
+		assertColumnsExist(t, schema, m[1], name, parseColumnList(m[2]))
+	}
+
+	updateRE := regexp.MustCompile(`(?s)^UPDATE (\w+) SET (.*?) WHERE`)
+	updates := map[string]string{"updateOrderSQL": updateOrderSQL}
+	for name, sqlText := range updates {
+		m := updateRE.FindStringSubmatch(sqlText)
+		if m == nil {
+			t.Errorf("%s: could not parse UPDATE SET clause: %s", name, sqlText)
+			continue
+		}
 		var cols []string
-		for _, m := range colRE.FindAllStringSubmatch(where, -1) {
-			cols = append(cols, m[1])
+		for _, assign := range splitTopLevelCommas(m[2]) {
+			lhs := strings.TrimSpace(strings.SplitN(assign, "=", 2)[0])
+			cols = append(cols, strings.ToLower(strings.Trim(lhs, "`")))
 		}
-		if len(cols) == 0 {
-			t.Errorf("%s: could not parse WHERE columns: %s", name, sqlText)
+		assertColumnsExist(t, schema, m[1], name, cols)
+	}
+
+	selectRE := regexp.MustCompile(`(?s)^SELECT (.+?) FROM (\w+)`)
+	selects := []struct {
+		name string
+		sql  string
+	}{
+		{"selectOrderSQL", selectOrderSQL},
+		{"selectOrderForUpdateSQL", selectOrderForUpdateSQL},
+		{"listOrdersByAccountSQL", listOrdersByAccountSQL},
+		{"selectFillSQL", selectFillSQL},
+		{"listFillsByAccountSQL", listFillsByAccountSQL},
+		{"selectPositionsByAccountSQL", selectPositionsByAccountSQL},
+		{"listAccountSnapshotsByAccountSQL", listAccountSnapshotsByAccountSQL},
+	}
+	for _, s := range selects {
+		m := selectRE.FindStringSubmatch(s.sql)
+		if m == nil {
+			t.Errorf("%s: could not parse SELECT: %s", s.name, s.sql)
 			continue
 		}
-		assertColumnsExist(t, schema, "idempotency_keys", name, cols)
+		assertColumnsExist(t, schema, m[2], s.name, parseColumnList(m[1]))
 	}
 }

@@ -307,27 +307,3 @@ func TestLedgerBookAPIFlow(t *testing.T) {
 	rec = env.do(http.MethodGet, "/ledger/accounts/U999999/detail", nil)
 	requireErrorEnvelope(t, rec, http.StatusNotFound, "not_found")
 }
-
-func TestLedgerBookAPISnapshotIdempotencyKey(t *testing.T) {
-	env := newTestEnv(t)
-	body := map[string]any{
-		"account_id": "U111111", "net_liq": 100000, "buying_power": 50000,
-		"realized_pnl": 10, "unrealized_pnl": 5, "captured_at": "2026-12-20T19:30:00Z",
-	}
-	rec1 := env.do(http.MethodPost, "/ledger/snapshots", body, withIdemKey("snap-key-1"))
-	assertStatus(t, rec1, http.StatusCreated)
-	id1 := assertStringField(t, decodeObject(t, rec1), "id")
-
-	rec2 := env.do(http.MethodPost, "/ledger/snapshots", body, withIdemKey("snap-key-1"))
-	assertStatus(t, rec2, http.StatusCreated)
-	id2 := assertStringField(t, decodeObject(t, rec2), "id")
-	if id1 != id2 {
-		t.Errorf("idempotent replay created a second snapshot: %q != %q", id1, id2)
-	}
-
-	rec := env.do(http.MethodGet, "/ledger/accounts/U111111/detail", nil)
-	assertStatus(t, rec, http.StatusOK)
-	if snaps := asSlice(t, decodeObject(t, rec)["snapshots"], "snapshots"); len(snaps) != 1 {
-		t.Errorf("snapshots len = %d, want 1 after idempotent replay", len(snaps))
-	}
-}

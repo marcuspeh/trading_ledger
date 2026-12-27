@@ -24,7 +24,6 @@
 // version is not recorded; schema-only migrations use CREATE TABLE IF NOT
 // EXISTS so a corrected retry can complete cleanly.
 //
-// Foreign keys use ON DELETE RESTRICT: ledger rows are soft-deleted and
-// trackers are never physically deleted, so physical deletion should fail
-// rather than cascade away history.
+// Foreign keys use ON DELETE RESTRICT: fills reference orders, so deletes
+// fail rather than cascade away ledger history.
 package migrations

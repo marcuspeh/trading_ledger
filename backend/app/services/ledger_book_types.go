@@ -8,6 +8,19 @@ import (
 	"github.com/marcuspeh/trade_recorder/backend/app/core"
 )
 
+// Optional distinguishes an omitted field (Set == false) from a field
+// explicitly set to a value (Set == true), including explicit null for pointer
+// payloads such as *decimal.Decimal or *string. Use Some to build one.
+type Optional[T any] struct {
+	Set   bool
+	Value T
+}
+
+// Some returns a set Optional holding v.
+func Some[T any](v T) Optional[T] {
+	return Optional[T]{Set: true, Value: v}
+}
+
 // OrderUpsert records or updates an order by client_order_id (POST
 // /ledger/orders, architecture spec §4.2). ClientOrderID is always required.
 // When no order exists, the identity fields (account_id, strategy_id, symbol,

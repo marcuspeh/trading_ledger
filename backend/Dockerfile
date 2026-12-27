@@ -8,7 +8,7 @@
 #
 # Runtime env is documented in .env.example and wired in docker-compose.yml.
 # The service listens on all interfaces on TRADE_TRACKER_PORT (default 8000);
-# GET /healthz is liveness, GET /readyz pings MySQL.
+# GET /health pings MySQL (200 when ready, 503 otherwise).
 
 FROM golang:1.24-alpine AS build
 
@@ -17,8 +17,7 @@ WORKDIR /src
 ENV CGO_ENABLED=0 \
     GOOS=linux
 
-# Dependencies first for layer caching. The module has no local replace
-# directives; logging/market-data SDKs resolve from the module proxy.
+# Dependencies first for layer caching.
 COPY go.mod go.sum ./
 RUN go mod download
 
@@ -42,8 +41,8 @@ USER app
 
 EXPOSE 8000
 
-# Liveness probe: /healthz does not touch MySQL (use /readyz for that).
+# Health probe: GET /health pings MySQL and returns 503 when it is down.
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
-    CMD curl -fsS http://127.0.0.1:8000/healthz || exit 1
+    CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 
 ENTRYPOINT ["/app/trade_tracker"]

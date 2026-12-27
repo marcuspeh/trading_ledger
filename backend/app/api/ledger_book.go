@@ -649,6 +649,18 @@ func (h *handler) accountDetail(w http.ResponseWriter, r *http.Request) {
 
 // --- small local helpers ---
 
+func jsonTime(t time.Time) string {
+	return t.UTC().Format(time.RFC3339Nano)
+}
+
+func moneyPtr(d *decimal.Decimal) *json.Number {
+	if d == nil {
+		return nil
+	}
+	n := core.MoneyJSON(*d)
+	return &n
+}
+
 func cloneInt64(p *int64) *int64 {
 	if p == nil {
 		return nil

@@ -9,12 +9,10 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// Decimal precision rules (design §3):
+// Decimal precision rules:
 //
 //   - money, prices and quantities are DECIMAL(20,6): round half-up to 6 dp
 //     when persisting to money columns;
-//   - returns are DECIMAL(20,12): round half-up to 12 dp when persisting to
-//     return columns (tracker_daily.daily_return, exits.realized_r);
 //   - arithmetic stays at full decimal.Decimal precision; rounding happens
 //     only at persistence and wire-serialization boundaries.
 //

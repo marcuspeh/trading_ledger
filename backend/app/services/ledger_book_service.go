@@ -97,6 +97,42 @@ func (s *LedgerBookService) withTxRetry(ctx context.Context, fn func(tx LedgerBo
 	return err
 }
 
+// normalizeTime stores timestamps at DATETIME(3) millisecond precision in UTC
+// so values written to MySQL and values compared for idempotent replays agree.
+func normalizeTime(t time.Time) time.Time {
+	return t.UTC().Round(time.Millisecond)
+}
+
+func cloneStringPtr(p *string) *string {
+	if p == nil {
+		return nil
+	}
+	v := *p
+	return &v
+}
+
+func cloneDecPtr(p *decimal.Decimal) *decimal.Decimal {
+	if p == nil {
+		return nil
+	}
+	v := *p
+	return &v
+}
+
+func decPtrEqual(a, b *decimal.Decimal) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return a.Equal(*b)
+}
+
+func strPtrEqual(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
+}
+
 func cloneInt64Ptr(p *int64) *int64 {
 	if p == nil {
 		return nil

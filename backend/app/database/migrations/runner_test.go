@@ -521,16 +521,10 @@ func TestEmbeddedMigrationsSanity(t *testing.T) {
 	}
 
 	wantTables := []string{
-		"trackers",
-		"entries",
-		"entry_sl_tp_history",
-		"exits",
-		"cash_flows",
-		"audit_log",
-		"daily_closes",
-		"tracker_daily",
-		"market_days",
-		"idempotency_keys",
+		"orders",
+		"fills",
+		"positions",
+		"account_snapshots",
 	}
 	createTable := regexp.MustCompile(`(?i)CREATE TABLE IF NOT EXISTS\s+` + "`?([a-z_]+)`?")
 	found := make(map[string]bool)

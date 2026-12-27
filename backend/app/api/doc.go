@@ -1,2 +1,3 @@
-// Package api contains the /api/v1 HTTP handlers, DTOs and error envelope.
+// Package api implements the ledger HTTP API (/ledger/*) plus GET /health,
+// request decoding, DTOs and the JSON error envelope.
 package api

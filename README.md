@@ -3,8 +3,8 @@
 A record-and-report service for filled trades: tracks entries (lots), exits,
 cash flows, open positions, closed trades, daily equity/TWR series, performance
 and trade statistics, and audit history. Fills are pushed by the trading
-framework (via the Go SDK) or entered manually in the UI. It is a journal and
-reporting tool — it **never places or modifies orders**.
+framework (via the Go or Python SDK) or entered manually in the UI. It is a
+journal and reporting tool — it **never places or modifies orders**.
 
 ## Architecture
 
@@ -29,6 +29,9 @@ reporting tool — it **never places or modifies orders**.
   (`github.com/marcuspeh/trade_recorder/sdk/go`): HTTP client + async delivery
   worker imported by the trading framework. See
   [`sdk/go/README.md`](sdk/go/README.md).
+- **`sdk/python/`** — standard-library-only Python package (`tracker`) with the
+  same HTTP client, async delivery worker and wire types. See
+  [`sdk/python/README.md`](sdk/python/README.md).
 - **MySQL** — existing shared MySQL 8 instance; this service uses schema
   `trade_tracker`.
 
@@ -39,21 +42,18 @@ trade_recorder/
 ├── backend/        # Go service (Dockerfile, docker-compose.yml, .env.example, tests/)
 ├── frontend/       # Vite React UI (Dockerfile, docker-compose.yml, nginx.conf, .env.example)
 ├── sdk/
-│   └── go/         # Go client SDK + async delivery worker
-├── docs/           # PRD and technical design
+│   ├── go/         # Go client SDK + async delivery worker
+│   └── python/     # Python client SDK + async delivery worker
 ├── Makefile        # Convenience commands
 └── README.md
 ```
 
-See [`docs/trade-tracker-tech-design.md`](docs/trade-tracker-tech-design.md)
-for the full design and [`docs/trade-tracker-prd.md`](docs/trade-tracker-prd.md)
-for the product requirements.
-
 ## Prerequisites
 
-- **Go 1.24+** (backend and SDK).
+- **Go 1.24+** (backend and Go SDK).
 - **Node.js 20+ with npm** (frontend; this repo uses npm / `package-lock.json`,
   not pnpm).
+- **Python 3.9+** (optional; Python SDK, standard library only).
 - **Docker Engine + Compose v2** (container runbook and integration tests).
 - **Existing MySQL 8** instance shared with other services (on Docker network
   `spending-tracker-net` in the container runbook). The `trade_tracker` schema
@@ -419,14 +419,16 @@ include the database name; the harness rebuilds the connection through
 `config.Settings.DSN()`, which pins `parseTime=true`, `loc=UTC`,
 `charset=utf8mb4` and `time_zone='+00:00'`.
 
-## Framework Integration (Go SDK)
+## Framework Integration (Go and Python SDKs)
 
 The trading framework imports
-`github.com/marcuspeh/trade_recorder/sdk/go`. It provides an HTTP client plus
-an async FIFO delivery worker (retries with exponential backoff, best-effort
-log-and-drop; `external_id` dedupe on entries/exits). See
-[`sdk/go/README.md`](sdk/go/README.md) for methods, types, retry semantics and
-the framework-side adapter design in tech design §9.
+`github.com/marcuspeh/trade_recorder/sdk/go`; Python tools can use the
+equivalent `tracker` package in [`sdk/python/`](sdk/python/). Both provide an
+HTTP client plus an async FIFO delivery worker (retries with exponential
+backoff, best-effort log-and-drop; `external_id` dedupe on entries/exits). See
+[`sdk/go/README.md`](sdk/go/README.md) and
+[`sdk/python/README.md`](sdk/python/README.md) for methods, types and retry
+semantics.
 
 Environment variables read by `tracker.NewClientFromEnv()` (and by the
 framework adapter):
@@ -495,11 +497,8 @@ See tech design §8 and the PRD §5 for full request/response details.
   share counts (a cash `ADJUSTMENT` does not change shares).
 - **Market-data network:** see the caveat in [step 3](#3-configure-environment).
 
-## Docs
+## SDK Docs
 
-- [`docs/trade-tracker-prd.md`](docs/trade-tracker-prd.md) — product
-  requirements and acceptance criteria.
-- [`docs/trade-tracker-tech-design.md`](docs/trade-tracker-tech-design.md) —
-  technical design, API conventions, deployment, testing, milestones and
-  decisions.
 - [`sdk/go/README.md`](sdk/go/README.md) — Go SDK usage and delivery semantics.
+- [`sdk/python/README.md`](sdk/python/README.md) — Python SDK usage and delivery
+  semantics.

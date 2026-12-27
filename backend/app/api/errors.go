@@ -69,6 +69,12 @@ func (h *handler) writeError(w http.ResponseWriter, r *http.Request, err error) 
 		return
 	}
 
+	var conflict *services.ConflictError
+	if errors.As(err, &conflict) {
+		writeErrorEnvelope(w, http.StatusConflict, conflict.Code, conflict.Message, conflict.Details)
+		return
+	}
+
 	var over *core.OverCloseError
 	if errors.As(err, &over) {
 		writeErrorEnvelope(w, http.StatusUnprocessableEntity, "over_closing", over.Error(),

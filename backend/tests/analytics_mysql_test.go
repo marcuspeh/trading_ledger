@@ -703,6 +703,7 @@ func TestIntegrationAnalyticsLiveBackfillsMissingDailyCloses(t *testing.T) {
 	router := api.NewRouter(api.Deps{
 		Service:     ledger,
 		Analytics:   analytics,
+		LedgerBook:  services.NewLedgerBookService(services.NewSQLLedgerBookStore(db), services.LedgerBookConfig{Now: now, Logger: discardLogger()}),
 		LastSession: valSvc,
 		DB:          db,
 		Logger:      discardLogger(),

@@ -357,6 +357,9 @@ type testEnv struct {
 	pinger    *fakePinger
 	idem      *memIdemStore
 	router    http.Handler
+
+	ledgerBookStore *memstore.LedgerBook
+	ledgerBook      *services.LedgerBookService
 }
 
 type testEnvOption func(*api.Deps)
@@ -401,9 +404,15 @@ func newTestEnvWithLedger(t *testing.T, configure func(*services.Config), opts .
 		Calendar: env.calendar,
 		Logger:   discardLogger(),
 	})
+	env.ledgerBookStore = memstore.NewLedgerBook()
+	env.ledgerBook = services.NewLedgerBookService(env.ledgerBookStore, services.LedgerBookConfig{
+		Now:    func() time.Time { return env.now },
+		Logger: discardLogger(),
+	})
 	deps := api.Deps{
 		Service:     env.svc,
 		Analytics:   env.analytics,
+		LedgerBook:  env.ledgerBook,
 		DB:          env.pinger,
 		Logger:      discardLogger(),
 		Idempotency: env.idem,

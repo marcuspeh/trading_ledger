@@ -35,6 +35,7 @@ type LastSessionProvider interface {
 type Deps struct {
 	Service     *services.LedgerService
 	Analytics   *services.AnalyticsService
+	LedgerBook  *services.LedgerBookService
 	LastSession LastSessionProvider
 	DB          Pinger
 	Logger      *slog.Logger
@@ -44,6 +45,7 @@ type Deps struct {
 type handler struct {
 	svc         *services.LedgerService
 	analytics   *services.AnalyticsService
+	ledgerBook  *services.LedgerBookService
 	lastSession LastSessionProvider
 	db          Pinger
 	logger      *slog.Logger
@@ -65,6 +67,9 @@ func NewRouter(deps Deps) http.Handler {
 	if deps.Analytics == nil {
 		panic("api: nil AnalyticsService")
 	}
+	if deps.LedgerBook == nil {
+		panic("api: nil LedgerBookService")
+	}
 	logger := deps.Logger
 	if logger == nil {
 		logger = slog.Default()
@@ -72,6 +77,7 @@ func NewRouter(deps Deps) http.Handler {
 	h := &handler{
 		svc:         deps.Service,
 		analytics:   deps.Analytics,
+		ledgerBook:  deps.LedgerBook,
 		lastSession: deps.LastSession,
 		db:          deps.DB,
 		logger:      logger,
@@ -120,6 +126,14 @@ func (h *handler) register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/overview", h.overview)
 
 	mux.HandleFunc("GET /api/v1/audit", h.listAudit)
+
+	// Account ledger & control plane API (architecture spec §4.2, core ledger).
+	mux.HandleFunc("POST /ledger/orders", h.recordOrder)
+	mux.HandleFunc("POST /ledger/fills", h.recordFill)
+	mux.HandleFunc("POST /ledger/positions/sync", h.syncPositions)
+	mux.HandleFunc("POST /ledger/snapshots", h.recordSnapshot)
+	mux.HandleFunc("GET /ledger/portfolio/summary", h.portfolioSummary)
+	mux.HandleFunc("GET /ledger/accounts/{id}/detail", h.accountDetail)
 
 	// Catch-all so unknown routes return the JSON error envelope.
 	mux.HandleFunc("/", h.notFound)

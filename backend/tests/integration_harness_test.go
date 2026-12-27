@@ -52,6 +52,10 @@ var testDataTables = []string{
 	"tracker_daily",
 	"market_days",
 	"idempotency_keys",
+	"orders",
+	"fills",
+	"positions",
+	"account_snapshots",
 }
 
 // allTables includes schema_migrations for tests that reset to an empty schema.
@@ -244,9 +248,14 @@ func newMySQLEnv(t *testing.T, opts ...mysqlEnvOption) *mysqlEnv {
 		Calendar: newTestCalendar(),
 		Logger:   discardLogger(),
 	})
+	ledgerBook := services.NewLedgerBookService(services.NewSQLLedgerBookStore(db), services.LedgerBookConfig{
+		Now:    cfg.now,
+		Logger: discardLogger(),
+	})
 	router := api.NewRouter(api.Deps{
 		Service:     ledger,
 		Analytics:   analytics,
+		LedgerBook:  ledgerBook,
 		LastSession: cfg.lastSession,
 		DB:          db,
 		Logger:      discardLogger(),

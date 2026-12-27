@@ -115,6 +115,7 @@ func openM208Env(t *testing.T, source *m208PriceSource, now time.Time) *m208Env 
 	router := api.NewRouter(api.Deps{
 		Service:     ledger,
 		Analytics:   analytics,
+		LedgerBook:  services.NewLedgerBookService(services.NewSQLLedgerBookStore(db), services.LedgerBookConfig{Now: func() time.Time { return now }, Logger: discardLogger()}),
 		LastSession: valSvc,
 		DB:          db,
 		Logger:      discardLogger(),

@@ -73,6 +73,9 @@ func run() error {
 		Calendar: market,
 		Logger:   logger,
 	})
+	ledgerBook := services.NewLedgerBookService(services.NewSQLLedgerBookStore(db), services.LedgerBookConfig{
+		Logger: logger,
+	})
 	scheduler, err := services.NewValuationScheduler(services.ValuationSchedulerConfig{
 		Valuator:      valuation,
 		Calendar:      market,
@@ -87,6 +90,7 @@ func run() error {
 	router := api.NewRouter(api.Deps{
 		Service:     ledger,
 		Analytics:   analytics,
+		LedgerBook:  ledgerBook,
 		LastSession: valuation,
 		DB:          db,
 		Logger:      logger,

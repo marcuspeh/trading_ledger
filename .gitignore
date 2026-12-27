@@ -17,6 +17,10 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Python SDK
+__pycache__/
+*.py[cod]
+
 # Logs and caches
 *.log
 .DS_Store

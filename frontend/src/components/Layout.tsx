@@ -27,7 +27,7 @@ export function Layout(): ReactElement {
               >
                 <TrendingUp className="h-4 w-4" />
               </span>
-              <span className="truncate">Trade Tracker</span>
+              <span className="truncate">Ledger</span>
             </Link>
           </nav>
           <span className="hidden shrink-0 text-xs text-slate-500 sm:inline">

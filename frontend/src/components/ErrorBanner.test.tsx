@@ -5,9 +5,9 @@ import { ErrorBanner } from "./ErrorBanner";
 describe("ErrorBanner", () => {
   it("renders a role=alert message and optional retry button", () => {
     const onRetry = vi.fn();
-    render(<ErrorBanner message="Could not load trackers" onRetry={onRetry} />);
+    render(<ErrorBanner message="Could not load accounts" onRetry={onRetry} />);
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Could not load trackers",
+      "Could not load accounts",
     );
     const retry = screen.getByRole("button", { name: "Retry" });
     expect(retry.className).toContain("min-h-10");

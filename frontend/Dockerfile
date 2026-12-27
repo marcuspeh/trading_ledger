@@ -2,17 +2,14 @@
 #
 # Build-time args:
 #   VITE_API_URL  Base URL the browser hits for API requests. The default
-#                 ("/api") is a relative path that nginx proxies to the
-#                 backend over the docker network (or host via
-#                 `host.docker.internal`, mapped by extra_hosts in
-#                 docker-compose.yml — see there).
+#                 (empty) is same-origin: the browser requests /ledger/...
+#                 and nginx proxies it to the backend over the docker
+#                 network (or host via `host.docker.internal`).
 #
 # Runtime:
 #   - nginx serves the built SPA on container port 80.
-#   - /api/* is reverse-proxied to ${BACKEND_UPSTREAM} (envsubst'd into
-#     nginx.conf at container start) with the /api prefix preserved: the
-#     backend serves all routes under /api/v1/..., so a request to
-#     /api/v1/trackers must reach <BACKEND_UPSTREAM>/api/v1/trackers.
+#   - /ledger/* is reverse-proxied to ${BACKEND_UPSTREAM} (envsubst'd into
+#     nginx.conf at container start) with the /ledger prefix preserved.
 #     The browser therefore only ever talks to a single origin and no
 #     CORS configuration is needed.
 #
@@ -30,7 +27,7 @@
 #
 # Image is HEALTHCHECK'd on GET / (the SPA index.html).
 
-ARG VITE_API_URL=/api
+ARG VITE_API_URL=
 
 FROM node:20-alpine AS build
 WORKDIR /app
@@ -67,9 +64,9 @@ EXPOSE 80
 # http://trade_tracker:8000, require an http:// or https:// scheme, strip
 # trailing slash(es), and reject any remaining path component (anything after
 # scheme://host[:port] containing "/"). nginx's proxy_pass replaces the
-# matched location prefix (/api/) when its target carries a URI part — even a
-# lone "/" — so the template must be rendered with a bare scheme://host:port;
-# nginx then forwards the original /api/v1/... URI unchanged. Then render
+# matched location prefix (/ledger/) when its target carries a URI part — even
+# a lone "/" — so the template must be rendered with a bare scheme://host:port;
+# nginx then forwards the original /ledger/... URI unchanged. Then render
 # only ${BACKEND_UPSTREAM} into the nginx template (leaving nginx's own
 # $host / $remote_addr / $uri variables intact).
 CMD ["sh", "-ec", "upstream=\"${BACKEND_UPSTREAM:-http://trade_tracker:8000}\"; case \"$upstream\" in http://*|https://*) ;; *) echo \"ERROR: BACKEND_UPSTREAM must start with http:// or https:// (got '$upstream')\" >&2; exit 1 ;; esac; scheme=\"${upstream%%://*}\"; authority=\"${upstream#*://}\"; while [ \"${authority%/}\" != \"$authority\" ]; do authority=\"${authority%/}\"; done; case \"$authority\" in \"\"|*/*) echo \"ERROR: BACKEND_UPSTREAM must be scheme://host[:port] with no path component (got '$upstream')\" >&2; exit 1 ;; esac; export BACKEND_UPSTREAM=\"${scheme}://${authority}\"; envsubst '$BACKEND_UPSTREAM' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]

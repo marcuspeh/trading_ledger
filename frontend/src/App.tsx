@@ -1,17 +1,17 @@
 import type { ReactElement } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { OverviewPage } from "./pages/OverviewPage";
-import { TrackerDetailPage } from "./pages/TrackerDetailPage";
+import { AccountDetailPage } from "./pages/AccountDetailPage";
+import { AccountsPage } from "./pages/AccountsPage";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <OverviewPage /> },
-      { path: "trackers/:id", element: <TrackerDetailPage /> },
-      { path: "*", element: <OverviewPage /> },
+      { index: true, element: <AccountsPage /> },
+      { path: "accounts/:id", element: <AccountDetailPage /> },
+      { path: "*", element: <AccountsPage /> },
     ],
   },
 ]);

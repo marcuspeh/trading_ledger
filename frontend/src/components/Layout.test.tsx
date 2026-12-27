@@ -22,7 +22,7 @@ describe("Layout", () => {
     const home = navigation.querySelector("a");
     expect(home).not.toBeNull();
     expect(home).toHaveAttribute("href", "/");
-    expect(home).toHaveTextContent("Trade Tracker");
+    expect(home).toHaveTextContent("Ledger");
     expect(home?.className).toContain("min-h-10");
 
     expect(screen.getByText("Times shown in ET")).toBeInTheDocument();

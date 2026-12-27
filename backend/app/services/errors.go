@@ -43,6 +43,20 @@ func validationError(field, message string) *ValidationError {
 	return &ValidationError{Field: field, Message: message}
 }
 
+// ConflictError reports a request that conflicts with existing account-ledger
+// state (for example a client_order_id replayed with different immutable
+// fields, or a fill that does not match its order). The API maps it to 409
+// with the given machine code, message and optional details.
+type ConflictError struct {
+	Code    string
+	Message string
+	Details map[string]any
+}
+
+func (e *ConflictError) Error() string {
+	return e.Message
+}
+
 // DeletedRecordError is returned when a create request carries an external_id
 // that belongs to a soft-deleted record. Retries must not silently resurrect a
 // deleted fill; the API maps this to 409 with

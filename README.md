@@ -440,8 +440,9 @@ framework adapter):
 ## API Overview
 
 All business API routes live under `/api/v1` on the backend; `/healthz` and
-`/readyz` live at the root (not under `/api/v1`). The frontend's nginx proxies
-`/api/` to the backend unchanged.
+`/readyz` live at the root (not under `/api/v1`), and the account-ledger routes
+from the infrastructure architecture spec (§4.2) live under `/ledger/`. The
+frontend's nginx proxies `/api/` to the backend unchanged.
 
 | Area | Endpoints |
 | --- | --- |
@@ -451,7 +452,25 @@ All business API routes live under `/api/v1` on the backend; `/healthz` and
 | Cash flows | `POST /api/v1/trackers/{id}/cash-flows`, `GET /api/v1/trackers/{id}/cash-flows`, `PATCH /api/v1/cash-flows/{id}`, `DELETE /api/v1/cash-flows/{id}` |
 | Analytics | `GET /api/v1/trackers/{id}/positions`, `/trades`, `/equity`, `/stats`; `GET /api/v1/overview` |
 | Audit | `GET /api/v1/audit` |
+| Account ledger | `POST /ledger/orders`, `POST /ledger/fills`, `POST /ledger/positions/sync`, `POST /ledger/snapshots`, `GET /ledger/portfolio/summary`, `GET /ledger/accounts/{id}/detail` |
 | Health | `GET /healthz` (liveness), `GET /readyz` (DB readiness ping) |
+
+Account-ledger semantics (spec §4.2/§5, migration
+`001_initial_schema.sql` §007–010): `POST /ledger/orders` records or updates an order
+idempotently on `client_order_id` (`201` create, `200` replay/update, `409`
+`order_conflict` if immutable identity fields differ; omitted fields are
+unchanged on update, status defaults to `PENDING` on create). `POST
+/ledger/fills` appends a fill idempotently on `exec_id` (`201`/`200`, `409`
+`idempotency_conflict` on a differing replay, `409` `fill_order_mismatch` when
+account/symbol/side disagree with the parent order, `404` for an unknown
+order); a supplied `status`/`ib_order_id` updates the parent order in the same
+transaction. `POST /ledger/positions/sync` replaces the full position snapshot
+for one account (omitted symbols are removed). `POST /ledger/snapshots` appends
+an account snapshot (`net_liq`, `buying_power`, realized/unrealized PnL).
+`GET /ledger/portfolio/summary` returns per-account latest snapshot values
+(`status`: `ok` or `no_snapshot`), open-order and position counts, and totals.
+`GET /ledger/accounts/{id}/detail` returns the snapshot equity curve, orders,
+fills and positions (`404` when the account is unknown).
 
 `POST`/`PUT` requests support the `Idempotency-Key` header (same key + same
 body replays the stored response; different body returns 409). The `X-Actor`

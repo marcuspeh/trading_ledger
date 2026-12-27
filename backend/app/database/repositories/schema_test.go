@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -16,30 +17,39 @@ var createTableRE = regexp.MustCompile(`(?ms)^CREATE TABLE IF NOT EXISTS (\w+) \
 
 func loadSchemaColumns(t *testing.T) map[string]map[string]bool {
 	t.Helper()
-	raw, err := os.ReadFile("../migrations/001_initial_schema.sql")
+	paths, err := filepath.Glob("../migrations/*.sql")
 	if err != nil {
-		t.Fatalf("read schema: %v", err)
+		t.Fatalf("glob schema migrations: %v", err)
+	}
+	if len(paths) == 0 {
+		t.Fatal("no schema migration files found")
 	}
 	tables := make(map[string]map[string]bool)
-	for _, m := range createTableRE.FindAllStringSubmatch(string(raw), -1) {
-		table := m[1]
-		cols := make(map[string]bool)
-		for _, line := range strings.Split(m[2], "\n") {
-			line = strings.TrimSpace(line)
-			if line == "" || strings.HasPrefix(line, "--") {
-				continue
-			}
-			upper := strings.ToUpper(line)
-			if strings.HasPrefix(upper, "PRIMARY KEY") ||
-				strings.HasPrefix(upper, "UNIQUE KEY") ||
-				strings.HasPrefix(upper, "KEY ") ||
-				strings.HasPrefix(upper, "CONSTRAINT ") {
-				continue
-			}
-			field := strings.Fields(line)[0]
-			cols[strings.ToLower(strings.Trim(field, "`"))] = true
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read schema %s: %v", path, err)
 		}
-		tables[table] = cols
+		for _, m := range createTableRE.FindAllStringSubmatch(string(raw), -1) {
+			table := m[1]
+			cols := make(map[string]bool)
+			for _, line := range strings.Split(m[2], "\n") {
+				line = strings.TrimSpace(line)
+				if line == "" || strings.HasPrefix(line, "--") {
+					continue
+				}
+				upper := strings.ToUpper(line)
+				if strings.HasPrefix(upper, "PRIMARY KEY") ||
+					strings.HasPrefix(upper, "UNIQUE KEY") ||
+					strings.HasPrefix(upper, "KEY ") ||
+					strings.HasPrefix(upper, "CONSTRAINT ") {
+					continue
+				}
+				field := strings.Fields(line)[0]
+				cols[strings.ToLower(strings.Trim(field, "`"))] = true
+			}
+			tables[table] = cols
+		}
 	}
 	return tables
 }
@@ -78,6 +88,7 @@ func TestSchemaColumnListsMatchSchema(t *testing.T) {
 	for _, table := range []string{
 		"trackers", "entries", "entry_sl_tp_history", "exits", "cash_flows",
 		"audit_log", "daily_closes", "tracker_daily", "market_days", "idempotency_keys",
+		"orders", "fills", "positions", "account_snapshots",
 	} {
 		if _, ok := schema[table]; !ok {
 			t.Errorf("schema is missing table %q", table)
@@ -99,6 +110,10 @@ func TestSchemaColumnListsMatchSchema(t *testing.T) {
 		{"daily_closes", "dailyCloseColumns", dailyCloseColumns},
 		{"market_days", "marketDayColumns", marketDayColumns},
 		{"idempotency_keys", "idempotencyColumns", idempotencyColumns},
+		{"orders", "orderColumns", orderColumns},
+		{"fills", "fillColumns", fillColumns},
+		{"positions", "positionColumns", positionColumns},
+		{"account_snapshots", "accountSnapshotColumns", accountSnapshotColumns},
 	}
 	for _, l := range lists {
 		assertColumnsExist(t, schema, l.table, l.name, parseColumnList(l.cols))
@@ -109,14 +124,18 @@ func TestStaticSQLInsertAndUpdateColumnsMatchSchema(t *testing.T) {
 	schema := loadSchemaColumns(t)
 
 	inserts := map[string]string{
-		"upsertTrackerSQL":      upsertTrackerSQL,
-		"insertEntrySQL":        insertEntrySQL,
-		"insertEntryHistorySQL": insertEntryHistorySQL,
-		"insertExitSQL":         insertExitSQL,
-		"insertCashFlowSQL":     insertCashFlowSQL,
-		"insertAuditSQL":        insertAuditSQL,
-		"insertIdempotencySQL":  insertIdempotencySQL,
-		"reserveIdempotencySQL": reserveIdempotencySQL,
+		"upsertTrackerSQL":         upsertTrackerSQL,
+		"insertEntrySQL":           insertEntrySQL,
+		"insertEntryHistorySQL":    insertEntryHistorySQL,
+		"insertExitSQL":            insertExitSQL,
+		"insertCashFlowSQL":        insertCashFlowSQL,
+		"insertAuditSQL":           insertAuditSQL,
+		"insertIdempotencySQL":     insertIdempotencySQL,
+		"reserveIdempotencySQL":    reserveIdempotencySQL,
+		"insertOrderSQL":           insertOrderSQL,
+		"insertFillSQL":            insertFillSQL,
+		"upsertPositionSQL":        upsertPositionSQL,
+		"insertAccountSnapshotSQL": insertAccountSnapshotSQL,
 	}
 	insertRE := regexp.MustCompile(`(?s)^INSERT INTO (\w+) \(([^)]*)\) VALUES`)
 	for name, sqlText := range inserts {
@@ -140,6 +159,7 @@ func TestStaticSQLInsertAndUpdateColumnsMatchSchema(t *testing.T) {
 		"updateCashFlowSQL":       updateCashFlowSQL,
 		"softDeleteCashFlowSQL":   softDeleteCashFlowSQL,
 		"completeIdempotencySQL":  completeIdempotencySQL,
+		"updateOrderSQL":          updateOrderSQL,
 	}
 	updateRE := regexp.MustCompile(`(?s)^UPDATE (\w+) SET (.*?) WHERE`)
 	for name, sqlText := range updates {
@@ -175,6 +195,13 @@ func TestStaticSQLSelectColumnsMatchSchema(t *testing.T) {
 		{"selectCashFlowByIDSQL", selectCashFlowByIDSQL},
 		{"selectCashFlowExternalIDSQL", selectCashFlowExternalIDSQL},
 		{"selectIdempotencySQL", selectIdempotencySQL},
+		{"selectOrderSQL", selectOrderSQL},
+		{"selectOrderForUpdateSQL", selectOrderForUpdateSQL},
+		{"listOrdersByAccountSQL", listOrdersByAccountSQL},
+		{"selectFillSQL", selectFillSQL},
+		{"listFillsByAccountSQL", listFillsByAccountSQL},
+		{"selectPositionsByAccountSQL", selectPositionsByAccountSQL},
+		{"listAccountSnapshotsByAccountSQL", listAccountSnapshotsByAccountSQL},
 	}
 	selectRE := regexp.MustCompile(`(?s)^SELECT (.+?) FROM (\w+)`)
 	for _, s := range selects {

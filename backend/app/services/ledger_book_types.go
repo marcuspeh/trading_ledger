@@ -130,11 +130,13 @@ type PortfolioSummary struct {
 }
 
 // AccountDetail is the GET /ledger/accounts/{id}/detail result: the account's
-// snapshot equity curve plus its orders, fills and positions.
+// snapshot equity curve plus its orders, fills, positions and derived
+// tearsheet metrics.
 type AccountDetail struct {
 	AccountID string
 	Snapshots []core.AccountSnapshot
 	Orders    []core.Order
 	Fills     []core.Fill
 	Positions []core.Position
+	Metrics   core.TearsheetMetrics
 }

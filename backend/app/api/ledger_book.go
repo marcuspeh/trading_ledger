@@ -252,12 +252,61 @@ type portfolioSummaryJSON struct {
 	Totals   portfolioTotalsJSON        `json:"totals"`
 }
 
+type ledgerMetricsJSON struct {
+	StartAt              *string      `json:"start_at"`
+	EndAt                *string      `json:"end_at"`
+	StartEquity          *json.Number `json:"start_equity"`
+	EndEquity            *json.Number `json:"end_equity"`
+	TotalReturn          *json.Number `json:"total_return"`
+	MaxDrawdown          *json.Number `json:"max_drawdown"`
+	MaxDrawdownPeakAt    *string      `json:"max_drawdown_peak_at"`
+	MaxDrawdownTroughAt  *string      `json:"max_drawdown_trough_at"`
+	VolatilityAnnualized *json.Number `json:"volatility_annualized"`
+	Sharpe               *json.Number `json:"sharpe"`
+	Sortino              *json.Number `json:"sortino"`
+	CAGR                 *json.Number `json:"cagr"`
+	BestDay              *json.Number `json:"best_day"`
+	WorstDay             *json.Number `json:"worst_day"`
+	SnapshotCount        int          `json:"snapshot_count"`
+	TradingDays          int          `json:"trading_days"`
+	OrderCount           int          `json:"order_count"`
+	FillCount            int          `json:"fill_count"`
+	CommissionTotal      json.Number  `json:"commission_total"`
+	NotionalTraded       json.Number  `json:"notional_traded"`
+}
+
+func toLedgerMetricsJSON(m core.TearsheetMetrics) ledgerMetricsJSON {
+	return ledgerMetricsJSON{
+		StartAt:              jsonTimePtr(m.StartAt),
+		EndAt:                jsonTimePtr(m.EndAt),
+		StartEquity:          moneyPtr(m.StartEquity),
+		EndEquity:            moneyPtr(m.EndEquity),
+		TotalReturn:          ratioPtr(m.TotalReturn),
+		MaxDrawdown:          ratioPtr(m.MaxDrawdown),
+		MaxDrawdownPeakAt:    jsonTimePtr(m.MaxDrawdownPeakAt),
+		MaxDrawdownTroughAt:  jsonTimePtr(m.MaxDrawdownTroughAt),
+		VolatilityAnnualized: ratioPtr(m.VolatilityAnnualized),
+		Sharpe:               ratioPtr(m.Sharpe),
+		Sortino:              ratioPtr(m.Sortino),
+		CAGR:                 ratioPtr(m.CAGR),
+		BestDay:              ratioPtr(m.BestDay),
+		WorstDay:             ratioPtr(m.WorstDay),
+		SnapshotCount:        m.SnapshotCount,
+		TradingDays:          m.TradingDays,
+		OrderCount:           m.OrderCount,
+		FillCount:            m.FillCount,
+		CommissionTotal:      core.MoneyJSON(m.CommissionTotal),
+		NotionalTraded:       core.MoneyJSON(m.NotionalTraded),
+	}
+}
+
 type accountDetailJSON struct {
 	AccountID string               `json:"account_id"`
 	Snapshots []ledgerSnapshotJSON `json:"snapshots"`
 	Orders    []ledgerOrderJSON    `json:"orders"`
 	Fills     []ledgerFillJSON     `json:"fills"`
 	Positions []ledgerPositionJSON `json:"positions"`
+	Metrics   ledgerMetricsJSON    `json:"metrics"`
 }
 
 // --- handlers ---
@@ -631,6 +680,7 @@ func (h *handler) accountDetail(w http.ResponseWriter, r *http.Request) {
 		Orders:    make([]ledgerOrderJSON, 0, len(detail.Orders)),
 		Fills:     make([]ledgerFillJSON, 0, len(detail.Fills)),
 		Positions: make([]ledgerPositionJSON, 0, len(detail.Positions)),
+		Metrics:   toLedgerMetricsJSON(detail.Metrics),
 	}
 	for _, s := range detail.Snapshots {
 		out.Snapshots = append(out.Snapshots, toLedgerSnapshotJSON(s))
@@ -653,11 +703,27 @@ func jsonTime(t time.Time) string {
 	return t.UTC().Format(time.RFC3339Nano)
 }
 
+func jsonTimePtr(t *time.Time) *string {
+	if t == nil {
+		return nil
+	}
+	s := jsonTime(*t)
+	return &s
+}
+
 func moneyPtr(d *decimal.Decimal) *json.Number {
 	if d == nil {
 		return nil
 	}
 	n := core.MoneyJSON(*d)
+	return &n
+}
+
+func ratioPtr(d *decimal.Decimal) *json.Number {
+	if d == nil {
+		return nil
+	}
+	n := core.ReturnJSON(*d)
 	return &n
 }
 

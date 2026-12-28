@@ -306,7 +306,10 @@ func TestReadEndpoints(t *testing.T) {
 		"snapshots":[{"id":"s1","account_id":"U 111","net_liq":100,"buying_power":50,"realized_pnl":1,"unrealized_pnl":2,"captured_at":"2026-12-22T19:00:00Z"}],
 		"orders":[],
 		"fills":[{"exec_id":"e1","client_order_id":"c1","account_id":"U 111","symbol":"AAPL","side":"BUY","qty":1,"price":2,"commission":0,"filled_at":"2026-12-22T19:00:00Z"}],
-		"positions":[]
+		"positions":[],
+		"metrics":{"start_at":"2026-12-22T19:00:00Z","end_at":"2026-12-22T19:00:00Z","start_equity":100,"end_equity":100,
+			"total_return":null,"max_drawdown":null,"snapshot_count":1,"trading_days":1,"order_count":0,"fill_count":1,
+			"commission_total":0,"notional_traded":2}
 	}`)
 	client := newClient(t, ts)
 	ctx := context.Background()
@@ -334,6 +337,12 @@ func TestReadEndpoints(t *testing.T) {
 	}
 	if detail.AccountID != "U 111" || len(detail.Snapshots) != 1 || len(detail.Fills) != 1 || detail.Fills[0].ExecID != "e1" {
 		t.Fatalf("detail = %+v", detail)
+	}
+	if detail.Metrics.SnapshotCount != 1 || detail.Metrics.TradingDays != 1 || detail.Metrics.FillCount != 1 || detail.Metrics.NotionalTraded != 2 {
+		t.Fatalf("metrics = %+v", detail.Metrics)
+	}
+	if detail.Metrics.TotalReturn != nil {
+		t.Fatalf("total_return = %v, want nil", *detail.Metrics.TotalReturn)
 	}
 
 	reqs := ts.requestList()

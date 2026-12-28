@@ -603,5 +603,6 @@ func (s *LedgerBookService) AccountDetail(ctx context.Context, accountID string)
 		Orders:    orders,
 		Fills:     fills,
 		Positions: positions,
+		Metrics:   core.ComputeTearsheet(snapshots, orders, fills),
 	}, nil
 }

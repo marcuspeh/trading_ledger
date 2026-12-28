@@ -304,6 +304,31 @@ func TestLedgerBookAPIFlow(t *testing.T) {
 	assertString(t, pos1, "symbol", "MSFT")
 	assertNull(t, pos1, "market_price")
 
+	// Derived tearsheet metrics: both snapshots are the same NY day, so the
+	// daily series collapses to the last snapshot of the day and daily-return
+	// metrics are null while counts/totals are computed.
+	metrics := asMap(t, detail["metrics"], "metrics")
+	assertString(t, metrics, "start_at", "2026-12-20T19:45:00Z")
+	assertString(t, metrics, "end_at", "2026-12-20T19:45:00Z")
+	assertNum(t, metrics, "start_equity", "101000")
+	assertNum(t, metrics, "end_equity", "101000")
+	assertNull(t, metrics, "total_return")
+	assertNull(t, metrics, "max_drawdown")
+	assertNull(t, metrics, "max_drawdown_peak_at")
+	assertNull(t, metrics, "max_drawdown_trough_at")
+	assertNull(t, metrics, "volatility_annualized")
+	assertNull(t, metrics, "sharpe")
+	assertNull(t, metrics, "sortino")
+	assertNull(t, metrics, "cagr")
+	assertNull(t, metrics, "best_day")
+	assertNull(t, metrics, "worst_day")
+	assertNum(t, metrics, "snapshot_count", "2")
+	assertNum(t, metrics, "trading_days", "1")
+	assertNum(t, metrics, "order_count", "2")
+	assertNum(t, metrics, "fill_count", "1")
+	assertNum(t, metrics, "commission_total", "1")
+	assertNum(t, metrics, "notional_traded", "12419.5")
+
 	rec = env.do(http.MethodGet, "/ledger/accounts/U999999/detail", nil)
 	requireErrorEnvelope(t, rec, http.StatusNotFound, "not_found")
 }

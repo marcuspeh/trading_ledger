@@ -104,7 +104,7 @@ health = client.health()
 | `sync_positions(account_id, positions)` | `POST` | `/ledger/positions/sync` — replaces the account's full position snapshot |
 | `record_snapshot(snapshot)` | `POST` | `/ledger/snapshots` |
 | `portfolio_summary()` | `GET` | `/ledger/portfolio/summary` |
-| `account_detail(account_id)` | `GET` | `/ledger/accounts/{id}/detail` |
+| `account_detail(account_id)` | `GET` | `/ledger/accounts/{id}/detail` — includes a derived `metrics` tearsheet block |
 | `health()` | `GET` | `/health` |
 
 All methods return the decoded JSON response as a `dict` and send the payload

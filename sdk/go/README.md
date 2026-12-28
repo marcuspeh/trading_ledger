@@ -118,7 +118,7 @@ via context). An empty `BaseURL` returns an error.
 | `RecordSnapshot(ctx, SnapshotRequest)` | `POST` | `/ledger/snapshots` |
 | `Health(ctx)` | `GET` | `/health` |
 | `PortfolioSummary(ctx)` | `GET` | `/ledger/portfolio/summary` |
-| `AccountDetail(ctx, accountID)` | `GET` | `/ledger/accounts/{id}/detail` |
+| `AccountDetail(ctx, accountID)` | `GET` | `/ledger/accounts/{id}/detail` — includes derived `Metrics` (`TearsheetMetrics`) |
 
 `OrderRequest` fields other than `ClientOrderID` are omitted from JSON when
 zero/nil, which is how partial order updates work: send only the fields that

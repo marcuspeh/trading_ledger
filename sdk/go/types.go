@@ -146,13 +146,39 @@ type PortfolioSummary struct {
 	Totals   PortfolioTotals  `json:"totals"`
 }
 
+// TearsheetMetrics is the derived performance summary returned in the account
+// detail response. Fields are nullable when there is not enough data.
+type TearsheetMetrics struct {
+	StartAt              *time.Time `json:"start_at"`
+	EndAt                *time.Time `json:"end_at"`
+	StartEquity          *float64   `json:"start_equity"`
+	EndEquity            *float64   `json:"end_equity"`
+	TotalReturn          *float64   `json:"total_return"`
+	MaxDrawdown          *float64   `json:"max_drawdown"`
+	MaxDrawdownPeakAt    *time.Time `json:"max_drawdown_peak_at"`
+	MaxDrawdownTroughAt  *time.Time `json:"max_drawdown_trough_at"`
+	VolatilityAnnualized *float64   `json:"volatility_annualized"`
+	Sharpe               *float64   `json:"sharpe"`
+	Sortino              *float64   `json:"sortino"`
+	CAGR                 *float64   `json:"cagr"`
+	BestDay              *float64   `json:"best_day"`
+	WorstDay             *float64   `json:"worst_day"`
+	SnapshotCount        int        `json:"snapshot_count"`
+	TradingDays          int        `json:"trading_days"`
+	OrderCount           int        `json:"order_count"`
+	FillCount            int        `json:"fill_count"`
+	CommissionTotal      float64    `json:"commission_total"`
+	NotionalTraded       float64    `json:"notional_traded"`
+}
+
 // AccountDetail is the GET /ledger/accounts/{id}/detail response.
 type AccountDetail struct {
-	AccountID string     `json:"account_id"`
-	Snapshots []Snapshot `json:"snapshots"`
-	Orders    []Order    `json:"orders"`
-	Fills     []Fill     `json:"fills"`
-	Positions []Position `json:"positions"`
+	AccountID string           `json:"account_id"`
+	Snapshots []Snapshot       `json:"snapshots"`
+	Orders    []Order          `json:"orders"`
+	Fills     []Fill           `json:"fills"`
+	Positions []Position       `json:"positions"`
+	Metrics   TearsheetMetrics `json:"metrics"`
 }
 
 // Health is the GET /health response.

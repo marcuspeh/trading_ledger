@@ -116,14 +116,10 @@ func TestComputeTearsheetDownsamplesToNYDays(t *testing.T) {
 	if m.MaxDrawdownPeakAt != nil || m.MaxDrawdownTroughAt != nil {
 		t.Errorf("no drawdown should have nil peak/trough, got %v/%v", m.MaxDrawdownPeakAt, m.MaxDrawdownTroughAt)
 	}
-	// One daily return: sample stdev / Sharpe / Sortino are undefined.
-	if m.VolatilityAnnualized != nil || m.Sharpe != nil || m.Sortino != nil {
-		t.Errorf("expected nil stdev metrics for one return: %+v", m)
+	// One daily return: sample stdev / Sharpe / Sortino / CAGR are undefined.
+	if m.VolatilityAnnualized != nil || m.Sharpe != nil || m.Sortino != nil || m.CAGR != nil {
+		t.Errorf("expected nil annualized metrics for one return: %+v", m)
 	}
-	if m.CAGR == nil {
-		t.Fatal("cagr is nil, want computed")
-	}
-	assertApprox(t, "cagr", m.CAGR, math.Pow(110.0/104.0, 252)-1)
 }
 
 func TestComputeTearsheetMultiDay(t *testing.T) {
@@ -171,8 +167,8 @@ func TestComputeTearsheetMultiDay(t *testing.T) {
 	stdev := math.Sqrt(sumSq / 2)
 	var downSq float64
 	for _, r := range rets {
-		if d := r - mean; d < 0 {
-			downSq += d * d
+		if r < 0 {
+			downSq += r * r
 		}
 	}
 	downDev := math.Sqrt(downSq / 3)
@@ -203,5 +199,34 @@ func TestComputeTearsheetFlatSeriesHasNoSharpeOrSortino(t *testing.T) {
 	}
 	if m.Sortino != nil {
 		t.Errorf("sortino = %v, want nil for no downside deviation", m.Sortino)
+	}
+}
+
+func TestComputeTearsheetAllPositiveReturnsHasNilSortino(t *testing.T) {
+	snaps := []AccountSnapshot{
+		snap("s1", ts("2026-12-01T21:00:00Z"), "100"),
+		snap("s2", ts("2026-12-02T21:00:00Z"), "110"),
+		snap("s3", ts("2026-12-03T21:00:00Z"), "111.1"),
+		snap("s4", ts("2026-12-04T21:00:00Z"), "122.21"),
+	}
+	m := ComputeTearsheet(snaps, nil, nil)
+	if m.Sortino != nil {
+		t.Errorf("sortino = %v, want nil when all daily returns are positive (MAR=0)", m.Sortino)
+	}
+	if m.Sharpe == nil {
+		t.Fatal("sharpe is nil, want computed")
+	}
+}
+
+func TestComputeTearsheetNonPositiveIntermediateEquityReturnsNilMetrics(t *testing.T) {
+	snaps := []AccountSnapshot{
+		snap("s1", ts("2026-12-01T21:00:00Z"), "100"),
+		snap("s2", ts("2026-12-02T21:00:00Z"), "0"),
+		snap("s3", ts("2026-12-03T21:00:00Z"), "50"),
+	}
+	m := ComputeTearsheet(snaps, nil, nil)
+	if m.TotalReturn != nil || m.MaxDrawdown != nil || m.VolatilityAnnualized != nil ||
+		m.Sharpe != nil || m.Sortino != nil || m.CAGR != nil {
+		t.Errorf("expected nil return metrics when an intermediate equity <= 0: %+v", m)
 	}
 }

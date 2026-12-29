@@ -113,18 +113,15 @@ func ComputeTearsheet(snapshots []AccountSnapshot, orders []Order, fills []Fill)
 	for i, point := range daily {
 		values[i] = point.equity.InexactFloat64()
 	}
-	if values[0] <= 0 {
-		return m
+	for _, v := range values[:len(values)-1] {
+		if v <= 0 {
+			return m
+		}
 	}
 
 	returns := make([]float64, 0, len(values)-1)
 	for i := 1; i < len(values); i++ {
-		prev := values[i-1]
-		if prev <= 0 {
-			returns = append(returns, 0)
-			continue
-		}
-		returns = append(returns, values[i]/prev-1)
+		returns = append(returns, values[i]/values[i-1]-1)
 	}
 	n := len(returns)
 
@@ -184,19 +181,17 @@ func ComputeTearsheet(snapshots []AccountSnapshot, orders []Order, fills []Fill)
 		}
 		var downsideSq float64
 		for _, r := range returns {
-			d := r - mean
-			if d < 0 {
-				downsideSq += d * d
+			if r < 0 {
+				downsideSq += r * r
 			}
 		}
 		downsideDev := math.Sqrt(downsideSq / float64(n))
 		if downsideDev > 0 {
 			m.Sortino = roundReturnFloat(mean * math.Sqrt(tradingDaysPerYear) / downsideDev)
 		}
-	}
-
-	if values[len(values)-1] >= 0 {
-		m.CAGR = roundReturnFloat(math.Pow(values[len(values)-1]/values[0], float64(tradingDaysPerYear)/float64(n)) - 1)
+		if values[len(values)-1] >= 0 {
+			m.CAGR = roundReturnFloat(math.Pow(values[len(values)-1]/values[0], float64(tradingDaysPerYear)/float64(n)) - 1)
+		}
 	}
 	return m
 }

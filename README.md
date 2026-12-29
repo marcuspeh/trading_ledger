@@ -56,9 +56,9 @@ the error envelope when the database is unavailable.
 | `POST /ledger/snapshots` | Append an account snapshot (`account_id`, `net_liq`, `buying_power`, `realized_pnl`, `unrealized_pnl`, `captured_at`). |
 | `GET /ledger/portfolio/summary` | Per-account latest snapshot values, open-order and position counts, `status` (`ok` / `no_snapshot`), and totals across accounts. |
 | `GET /ledger/accounts/{id}/detail` | Account detail: snapshot equity curve, orders, fills, positions and a derived `metrics` tearsheet block (daily returns, max drawdown, volatility, Sharpe, Sortino, CAGR, best/worst day, counts, commission, notional); `404` for unknown accounts. |
+| `GET /health` | MySQL ping; 200 ready, 503 not ready. |
 
 Detail `metrics` are derived server-side from the account's snapshots/orders/fills: snapshots are downsampled to the last snapshot of each America/New_York calendar day; return-based metrics are `null` when there are fewer than two days of snapshots. No external cash-flow adjustment is applied (the ledger does not record deposits/withdrawals), and no market-data service is called.
-| `GET /health` | MySQL ping; 200 ready, 503 not ready. |
 
 Money and quantities are decimal strings on the wire in requests (or JSON
 numbers) and emitted as JSON numbers rounded half-up to 6 dp. Timestamps are

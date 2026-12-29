@@ -15,6 +15,7 @@ import {
   formatNumber,
   formatNY,
   formatQuantity,
+  formatReturn,
   formatSignedCurrency,
   toneForNumber,
 } from "../lib/format";
@@ -168,6 +169,7 @@ export function AccountDetailPage(): ReactElement {
   const { data, isLoading, error, refetch } = useAccountDetail(id);
   const snapshots = data?.snapshots ?? [];
   const latest = snapshots.length > 0 ? snapshots[snapshots.length - 1] : null;
+  const metrics = data?.metrics ?? null;
 
   return (
     <section className="space-y-6">
@@ -223,6 +225,77 @@ export function AccountDetailPage(): ReactElement {
         <h2 className="text-base font-semibold text-slate-900">Equity curve</h2>
         <EquityCurveChart snapshots={snapshots} />
       </div>
+
+      {metrics && (
+        <div className="space-y-2">
+          <h2 className="text-base font-semibold text-slate-900">
+            Performance metrics
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <SnapshotTile
+              label="Total return"
+              value={formatReturn(metrics.total_return)}
+              toneClass={toneForNumber(metrics.total_return)}
+            />
+            <SnapshotTile
+              label="CAGR"
+              value={formatReturn(metrics.cagr)}
+              toneClass={toneForNumber(metrics.cagr)}
+            />
+            <SnapshotTile
+              label="Max drawdown"
+              value={formatReturn(metrics.max_drawdown)}
+              toneClass={toneForNumber(metrics.max_drawdown)}
+            />
+            <SnapshotTile
+              label="Volatility (ann.)"
+              value={formatReturn(metrics.volatility_annualized, {
+                signed: false,
+              })}
+            />
+            <SnapshotTile
+              label="Sharpe"
+              value={formatNumber(metrics.sharpe, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            />
+            <SnapshotTile
+              label="Sortino"
+              value={formatNumber(metrics.sortino, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            />
+            <SnapshotTile
+              label="Best day"
+              value={formatReturn(metrics.best_day)}
+              toneClass={toneForNumber(metrics.best_day)}
+            />
+            <SnapshotTile
+              label="Worst day"
+              value={formatReturn(metrics.worst_day)}
+              toneClass={toneForNumber(metrics.worst_day)}
+            />
+            <SnapshotTile
+              label="Trading days"
+              value={String(metrics.trading_days)}
+            />
+            <SnapshotTile
+              label="Fills"
+              value={String(metrics.fill_count)}
+            />
+            <SnapshotTile
+              label="Commission"
+              value={formatCurrency(metrics.commission_total)}
+            />
+            <SnapshotTile
+              label="Notional traded"
+              value={formatCurrency(metrics.notional_traded)}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <h2 className="text-base font-semibold text-slate-900">Positions</h2>

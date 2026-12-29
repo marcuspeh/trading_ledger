@@ -73,12 +73,36 @@ export interface Snapshot {
   captured_at: string;
 }
 
+export interface TearsheetMetrics {
+  start_at: string | null;
+  end_at: string | null;
+  start_equity: number | null;
+  end_equity: number | null;
+  total_return: number | null;
+  max_drawdown: number | null;
+  max_drawdown_peak_at: string | null;
+  max_drawdown_trough_at: string | null;
+  volatility_annualized: number | null;
+  sharpe: number | null;
+  sortino: number | null;
+  cagr: number | null;
+  best_day: number | null;
+  worst_day: number | null;
+  snapshot_count: number;
+  trading_days: number;
+  order_count: number;
+  fill_count: number;
+  commission_total: number;
+  notional_traded: number;
+}
+
 export interface AccountDetail {
   account_id: string;
   snapshots: Snapshot[];
   orders: Order[];
   fills: Fill[];
   positions: Position[];
+  metrics: TearsheetMetrics;
 }
 
 export async function getPortfolioSummary(): Promise<PortfolioSummary> {

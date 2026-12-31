@@ -26,11 +26,13 @@ function StatTile({
   toneClass?: string;
 }): ReactElement {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className="rounded-lg border border-border bg-surface px-4 py-3">
+      <div className="text-overline font-medium uppercase text-ink-secondary">
         {label}
       </div>
-      <div className={`mt-1 text-lg font-semibold ${toneClass ?? "text-slate-900"}`}>
+      <div
+        className={`mt-1 font-display text-subhead font-bold ${toneClass ?? "text-ink"}`}
+      >
         {value}
       </div>
     </div>
@@ -45,7 +47,7 @@ const columns: ResponsiveTableColumn<AccountSummary>[] = [
     render: (row) => (
       <Link
         to={`/accounts/${encodeURIComponent(row.account_id)}`}
-        className="font-medium text-blue-700 hover:underline"
+        className="font-medium text-primary hover:text-primary-hover hover:underline"
       >
         {row.account_id}
       </Link>
@@ -58,8 +60,8 @@ const columns: ResponsiveTableColumn<AccountSummary>[] = [
       <span
         className={
           row.status === "ok"
-            ? "rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
-            : "rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+            ? "rounded-full bg-success/10 px-3 py-1 text-caption font-medium text-success"
+            : "rounded-full bg-background px-3 py-1 text-caption font-medium text-ink-secondary"
         }
       >
         {row.status}
@@ -122,13 +124,13 @@ export function AccountsPage(): ReactElement {
   const totals = data?.totals;
 
   return (
-    <section className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+    <section className="space-y-8">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="font-display text-section font-bold text-ink">
             Portfolio
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-body text-ink-secondary">
             Aggregated account equity and PnL from the ledger.
           </p>
         </div>
@@ -147,7 +149,7 @@ export function AccountsPage(): ReactElement {
         onRetry={() => void refetch()}
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           label="Net liquidation"
           value={formatCurrency(totals?.net_liq)}

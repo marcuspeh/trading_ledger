@@ -153,11 +153,13 @@ function SnapshotTile({
   toneClass?: string;
 }): ReactElement {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className="rounded-lg border border-border bg-surface px-4 py-3">
+      <div className="text-overline font-medium uppercase text-ink-secondary">
         {label}
       </div>
-      <div className={`mt-1 text-lg font-semibold ${toneClass ?? "text-slate-900"}`}>
+      <div
+        className={`mt-1 font-display text-subhead font-bold ${toneClass ?? "text-ink"}`}
+      >
         {value}
       </div>
     </div>
@@ -172,16 +174,16 @@ export function AccountDetailPage(): ReactElement {
   const metrics = data?.metrics ?? null;
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <Link
             to="/"
-            className="text-sm font-medium text-blue-700 hover:underline"
+            className="text-small font-medium text-primary hover:text-primary-hover hover:underline"
           >
             ← Portfolio
           </Link>
-          <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="truncate font-display text-section font-bold text-ink">
             {id}
           </h1>
         </div>
@@ -200,7 +202,7 @@ export function AccountDetailPage(): ReactElement {
         onRetry={() => void refetch()}
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <SnapshotTile
           label="Net liquidation"
           value={formatCurrency(latest?.net_liq)}
@@ -222,16 +224,18 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-base font-semibold text-slate-900">Equity curve</h2>
+        <h2 className="font-display text-subhead font-bold text-ink">
+          Equity curve
+        </h2>
         <EquityCurveChart snapshots={snapshots} />
       </div>
 
       {metrics && (
         <div className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="font-display text-subhead font-bold text-ink">
             Performance metrics
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
             <SnapshotTile
               label="Total return"
               value={formatReturn(metrics.total_return)}
@@ -298,7 +302,9 @@ export function AccountDetailPage(): ReactElement {
       )}
 
       <div className="space-y-2">
-        <h2 className="text-base font-semibold text-slate-900">Positions</h2>
+        <h2 className="font-display text-subhead font-bold text-ink">
+          Positions
+        </h2>
         <ResponsiveTable
           columns={positionColumns}
           rows={data?.positions ?? []}
@@ -310,7 +316,9 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-base font-semibold text-slate-900">Orders</h2>
+        <h2 className="font-display text-subhead font-bold text-ink">
+          Orders
+        </h2>
         <ResponsiveTable
           columns={orderColumns}
           rows={data?.orders ?? []}
@@ -322,7 +330,9 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-base font-semibold text-slate-900">Fills</h2>
+        <h2 className="font-display text-subhead font-bold text-ink">
+          Fills
+        </h2>
         <ResponsiveTable
           columns={fillColumns}
           rows={data?.fills ?? []}

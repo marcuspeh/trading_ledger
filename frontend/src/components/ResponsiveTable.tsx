@@ -57,7 +57,7 @@ export function ResponsiveTable<T>({
       <div
         role="status"
         className={cn(
-          "rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500",
+          "rounded-lg border border-border bg-surface px-4 py-8 text-center text-small text-ink-secondary",
           className,
         )}
       >
@@ -70,7 +70,7 @@ export function ResponsiveTable<T>({
       <div
         role="status"
         className={cn(
-          "rounded-lg border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500",
+          "rounded-lg border border-dashed border-border bg-surface px-4 py-8 text-center text-small text-ink-secondary",
           className,
         )}
       >
@@ -90,11 +90,11 @@ export function ResponsiveTable<T>({
   return (
     <div className={className}>
       {/* Desktop / tablet table at >=640px. */}
-      <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm sm:block">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface sm:block">
+        <table className="w-full border-collapse text-left text-body">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-border bg-background text-overline uppercase text-ink-secondary">
               {columns.map((column) => (
                 <th
                   key={column.key}
@@ -114,13 +114,13 @@ export function ResponsiveTable<T>({
             {rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/60"
+                className="border-b border-border last:border-b-0 transition-colors hover:bg-background"
               >
                 {columns.map((column) => (
                   <td
                     key={column.key}
                     className={cn(
-                      "px-4 py-3 align-middle text-slate-700",
+                      "px-4 py-3 align-middle text-ink",
                       alignClasses[column.align ?? "left"],
                       column.className,
                     )}
@@ -139,12 +139,12 @@ export function ResponsiveTable<T>({
         {rows.map((row) => (
           <li
             key={rowKey(row)}
-            className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+            className="rounded-xl border border-border bg-surface p-4"
           >
             {primaryColumn ? (
               <div
                 className={cn(
-                  "mb-2 text-sm font-semibold text-slate-900",
+                  "mb-2 text-body font-medium text-ink",
                   primaryColumn.className,
                 )}
               >
@@ -156,12 +156,12 @@ export function ResponsiveTable<T>({
                 {mobileColumns.map((column) => (
                   <div
                     key={column.key}
-                    className="flex items-start justify-between gap-3 text-sm"
+                    className="flex items-start justify-between gap-3 text-body"
                   >
-                    <dt className="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500">
+                    <dt className="shrink-0 text-overline font-medium uppercase text-ink-secondary">
                       {mobileLabelFor(column)}
                     </dt>
-                    <dd className={cn("min-w-0 text-right text-slate-700", column.className)}>
+                    <dd className={cn("min-w-0 text-right text-ink", column.className)}>
                       {column.render(row)}
                     </dd>
                   </div>

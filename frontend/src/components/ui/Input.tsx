@@ -2,10 +2,10 @@ import React, { useId } from "react";
 import { cn } from "../../lib/utils";
 
 const controlBase =
-  "w-full rounded-md border bg-white px-3 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 read-only:cursor-not-allowed read-only:border-slate-200 read-only:bg-slate-100 read-only:text-slate-500";
+  "w-full rounded-md border bg-surface px-[14px] py-2.5 text-sm text-ink transition-colors placeholder:text-neutral focus-visible:border-primary focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)] disabled:cursor-not-allowed disabled:opacity-50 read-only:cursor-not-allowed read-only:border-border read-only:bg-background read-only:text-ink-secondary";
 const errorControl =
-  "border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/20";
-const normalControl = "border-slate-300";
+  "border-red-400 focus-visible:border-red-400 focus-visible:ring-[rgba(239,68,68,0.12)]";
+const normalControl = "border-border";
 
 interface FieldExtras {
   label?: React.ReactNode;
@@ -38,11 +38,11 @@ function FieldShell({
       {label ? (
         <label
           htmlFor={id}
-          className="text-sm font-medium text-slate-700"
+          className="text-small font-medium text-ink"
         >
           {label}
           {required ? (
-            <span className="text-red-600" aria-hidden="true">
+            <span className="text-error" aria-hidden="true">
               {" "}
               *
             </span>
@@ -51,12 +51,12 @@ function FieldShell({
       ) : null}
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-red-600">
+        <p id={`${id}-error`} className="text-caption text-error">
           {error}
         </p>
       ) : null}
       {hint ? (
-        <p id={`${id}-hint`} className="text-xs text-slate-500">
+        <p id={`${id}-hint`} className="text-caption text-ink-secondary">
           {hint}
         </p>
       ) : null}
@@ -115,7 +115,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-describedby={describedBy}
           className={cn(
             controlBase,
-            "h-10 py-2",
+            "h-10 py-2.5",
             error ? errorControl : normalControl,
             className,
           )}
@@ -167,7 +167,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-describedby={describedBy}
           className={cn(
             controlBase,
-            "min-h-20 py-2",
+            "min-h-20 py-2.5",
             error ? errorControl : normalControl,
             className,
           )}
@@ -220,7 +220,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           aria-describedby={describedBy}
           className={cn(
             controlBase,
-            "h-10 py-2",
+            "h-10 py-2.5",
             error ? errorControl : normalControl,
             className,
           )}

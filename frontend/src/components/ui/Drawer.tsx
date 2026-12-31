@@ -118,7 +118,7 @@ export function Drawer({
         data-testid="drawer-backdrop"
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50"
+        className="fixed inset-0 bg-ink/50"
       />
       <div
         ref={panelRef}
@@ -128,7 +128,7 @@ export function Drawer({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border border-slate-200 bg-white p-5 shadow-2xl focus:outline-none sm:h-full sm:max-h-none sm:max-w-xl sm:rounded-l-xl sm:rounded-tr-none sm:border-r-0 sm:border-y-0 sm:p-6",
+          "relative z-10 flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border border-border bg-surface p-5 shadow-lg focus:outline-none sm:h-full sm:max-h-none sm:max-w-xl sm:rounded-l-xl sm:rounded-tr-none sm:border-r-0 sm:border-y-0 sm:p-6",
           className,
         )}
       >
@@ -136,12 +136,12 @@ export function Drawer({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="text-lg font-semibold leading-tight tracking-tight text-slate-900"
+              className="font-display text-subhead font-bold text-ink"
             >
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-1 text-sm text-slate-500">
+              <p id={descriptionId} className="mt-1 text-small text-ink-secondary">
                 {description}
               </p>
             ) : null}
@@ -150,7 +150,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-background hover:text-ink focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

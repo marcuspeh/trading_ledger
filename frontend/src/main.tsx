@@ -21,7 +21,18 @@ function Root(): ReactElement {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <App />
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster
+          position="top-right"
+          closeButton
+          toastOptions={{
+            style: {
+              background: "#FFFFFF",
+              color: "#0A0A0A",
+              border: "1px solid #E8E8EC",
+              borderRadius: "8px",
+            },
+          }}
+        />
       </QueryClientProvider>
     </StrictMode>
   );

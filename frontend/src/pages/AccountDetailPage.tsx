@@ -158,7 +158,7 @@ function SnapshotTile({
         {label}
       </div>
       <div
-        className={`mt-1 text-subhead font-bold ${toneClass ?? "text-ink"}`}
+        className={`mt-1 font-display text-subhead font-bold ${toneClass ?? "text-ink"}`}
       >
         {value}
       </div>
@@ -183,7 +183,7 @@ export function AccountDetailPage(): ReactElement {
           >
             ← Portfolio
           </Link>
-          <h1 className="truncate text-section font-bold text-ink">
+          <h1 className="truncate font-display text-section font-bold text-ink">
             {id}
           </h1>
         </div>
@@ -224,7 +224,7 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-subhead font-bold text-ink">
+        <h2 className="font-display text-subhead font-bold text-ink">
           Equity curve
         </h2>
         <EquityCurveChart snapshots={snapshots} />
@@ -232,7 +232,7 @@ export function AccountDetailPage(): ReactElement {
 
       {metrics && (
         <div className="space-y-2">
-          <h2 className="text-subhead font-bold text-ink">
+          <h2 className="font-display text-subhead font-bold text-ink">
             Performance metrics
           </h2>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
@@ -302,7 +302,7 @@ export function AccountDetailPage(): ReactElement {
       )}
 
       <div className="space-y-2">
-        <h2 className="text-subhead font-bold text-ink">
+        <h2 className="font-display text-subhead font-bold text-ink">
           Positions
         </h2>
         <ResponsiveTable
@@ -316,7 +316,7 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-subhead font-bold text-ink">
+        <h2 className="font-display text-subhead font-bold text-ink">
           Orders
         </h2>
         <ResponsiveTable
@@ -330,7 +330,7 @@ export function AccountDetailPage(): ReactElement {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-subhead font-bold text-ink">
+        <h2 className="font-display text-subhead font-bold text-ink">
           Fills
         </h2>
         <ResponsiveTable

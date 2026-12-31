@@ -10,7 +10,7 @@ export function Layout(): ReactElement {
     <div className="flex min-h-screen flex-col bg-background">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-small focus:font-medium focus:text-surface focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-small focus:font-medium focus:text-surface focus-visible:outline-none focus-visible:ring"
       >
         Skip to main content
       </a>
@@ -19,7 +19,7 @@ export function Layout(): ReactElement {
           <nav aria-label="Primary" className="flex min-w-0 items-center">
             <Link
               to="/"
-              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-body font-bold text-ink transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 font-display text-body font-bold text-ink transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring"
             >
               <span
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-surface"

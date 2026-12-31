@@ -20,7 +20,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger:
     "bg-transparent text-error border border-error hover:bg-red-50",
   ghost:
-    "bg-transparent text-ink-secondary border border-transparent hover:text-ink hover:bg-background",
+    "bg-transparent text-ink-secondary border border-transparent hover:text-ink",
 };
 
 // DESIGN.md button sizes: small 32px, medium 38px, large 44px. Medium keeps
@@ -51,7 +51,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)] disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring disabled:pointer-events-none disabled:opacity-50",
         variantClasses[variant],
         sizeClasses[size],
         className,

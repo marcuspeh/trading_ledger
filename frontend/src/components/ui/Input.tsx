@@ -2,9 +2,9 @@ import React, { useId } from "react";
 import { cn } from "../../lib/utils";
 
 const controlBase =
-  "w-full rounded-md border bg-surface px-[14px] py-2.5 text-sm text-ink transition-colors placeholder:text-neutral focus-visible:border-primary focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)] disabled:cursor-not-allowed disabled:opacity-50 read-only:cursor-not-allowed read-only:border-border read-only:bg-background read-only:text-ink-secondary";
+  "w-full rounded-md border bg-surface px-[14px] py-2.5 text-sm text-ink transition-colors placeholder:text-neutral focus-visible:border-primary focus-visible:outline-none focus-visible:ring disabled:cursor-not-allowed disabled:opacity-50 read-only:cursor-not-allowed read-only:border-border read-only:bg-background read-only:text-ink-secondary";
 const errorControl =
-  "border-red-400 focus-visible:border-red-400 focus-visible:ring-[rgba(239,68,68,0.12)]";
+  "border-red-400 focus-visible:border-red-400";
 const normalControl = "border-border";
 
 interface FieldExtras {

@@ -33,7 +33,14 @@ export default {
         slate: { 600: "#6B6B6B" },
       },
       fontFamily: {
-        sans: ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: [
+          "General Sans",
+          "DM Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
         mono: [
           "JetBrains Mono",
           "ui-monospace",
@@ -41,6 +48,12 @@ export default {
           "Menlo",
           "monospace",
         ],
+      },
+      ringColor: {
+        DEFAULT: "#6366F1",
+      },
+      ringOpacity: {
+        DEFAULT: "0.12",
       },
       fontSize: {
         display: ["72px", { lineHeight: "1.05", letterSpacing: "-0.04em" }],

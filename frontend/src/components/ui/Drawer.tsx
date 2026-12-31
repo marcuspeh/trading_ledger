@@ -128,7 +128,7 @@ export function Drawer({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border border-border bg-surface p-5 shadow-lg focus:outline-none sm:h-full sm:max-h-none sm:max-w-xl sm:rounded-l-xl sm:rounded-tr-none sm:border-r-0 sm:border-y-0 sm:p-6",
+          "relative z-10 flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-t-lg border border-border bg-surface p-5 shadow-lg focus:outline-none sm:h-full sm:max-h-none sm:max-w-xl sm:rounded-l-lg sm:rounded-tr-none sm:border-r-0 sm:border-y-0 sm:p-6",
           className,
         )}
       >
@@ -136,7 +136,7 @@ export function Drawer({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="text-subhead font-bold text-ink"
+              className="font-display text-subhead font-bold text-ink"
             >
               {title}
             </h2>
@@ -150,7 +150,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-background hover:text-ink focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
+            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-background hover:text-ink focus-visible:outline-none focus-visible:ring"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

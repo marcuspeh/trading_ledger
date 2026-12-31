@@ -31,7 +31,7 @@ function StatTile({
         {label}
       </div>
       <div
-        className={`mt-1 text-subhead font-bold ${toneClass ?? "text-ink"}`}
+        className={`mt-1 font-display text-subhead font-bold ${toneClass ?? "text-ink"}`}
       >
         {value}
       </div>
@@ -127,7 +127,7 @@ export function AccountsPage(): ReactElement {
     <section className="space-y-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-section font-bold text-ink">
+          <h1 className="font-display text-section font-bold text-ink">
             Portfolio
           </h1>
           <p className="text-body text-ink-secondary">

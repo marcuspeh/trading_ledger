@@ -127,7 +127,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-xl border border-border bg-surface p-5 shadow-lg focus:outline-none sm:rounded-xl sm:p-6",
+          "relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-lg border border-border bg-surface p-5 shadow-lg focus:outline-none sm:rounded-lg sm:p-6",
           className,
         )}
       >
@@ -135,7 +135,7 @@ export function Modal({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="text-subhead font-bold text-ink"
+              className="font-display text-subhead font-bold text-ink"
             >
               {title}
             </h2>
@@ -149,7 +149,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-background hover:text-ink focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
+            className="-mr-1 -mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-background hover:text-ink focus-visible:outline-none focus-visible:ring"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

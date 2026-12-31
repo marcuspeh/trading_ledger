@@ -33,14 +33,7 @@ export default {
         slate: { 600: "#6B6B6B" },
       },
       fontFamily: {
-        sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: [
-          "General Sans",
-          "DM Sans",
-          "ui-sans-serif",
-          "system-ui",
-          "sans-serif",
-        ],
+        sans: ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: [
           "JetBrains Mono",
           "ui-monospace",

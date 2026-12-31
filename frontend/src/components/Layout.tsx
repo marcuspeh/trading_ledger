@@ -19,7 +19,7 @@ export function Layout(): ReactElement {
           <nav aria-label="Primary" className="flex min-w-0 items-center">
             <Link
               to="/"
-              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 font-display text-body font-bold text-ink transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-body font-bold text-ink transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring focus-visible:ring-[rgba(99,102,241,0.12)]"
             >
               <span
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-surface"

@@ -136,7 +136,7 @@ export function Drawer({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="font-display text-subhead font-bold text-ink"
+              className="text-subhead font-bold text-ink"
             >
               {title}
             </h2>

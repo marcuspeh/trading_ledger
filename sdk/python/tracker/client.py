@@ -2,8 +2,8 @@
 
 Standard library only -- no third-party dependencies. Requests are sent
 directly and failures raise (``APIError`` for non-2xx HTTP responses, or the
-underlying ``urllib`` error for network failures), so callers such as the
-Execution Worker can implement fail-closed order recording and durable fill
+underlying ``urllib`` error for network failures), so callers such as
+ibkr_proxy can implement fail-closed order recording and durable fill
 retry/dead-letter handling.
 """
 
@@ -11,7 +11,6 @@ import json
 import os
 import re
 import urllib.error
-import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Mapping, Optional
 
@@ -90,8 +89,6 @@ class Client:
             timeout = parsed
         return cls(env.get("LEDGER_URL", ""), timeout)
 
-    # --- write endpoints ---
-
     def record_order(self, order: Mapping[str, Any]) -> Dict[str, Any]:
         """POST /ledger/orders (idempotent on client_order_id)."""
         return self._request("POST", "/ledger/orders", dict(order))
@@ -117,23 +114,6 @@ class Client:
     def record_snapshot(self, snapshot: Mapping[str, Any]) -> Dict[str, Any]:
         """POST /ledger/snapshots."""
         return self._request("POST", "/ledger/snapshots", dict(snapshot))
-
-    # --- read endpoints ---
-
-    def health(self) -> Dict[str, Any]:
-        """GET /health."""
-        return self._request("GET", "/health")
-
-    def portfolio_summary(self) -> Dict[str, Any]:
-        """GET /ledger/portfolio/summary."""
-        return self._request("GET", "/ledger/portfolio/summary")
-
-    def account_detail(self, account_id: str) -> Dict[str, Any]:
-        """GET /ledger/accounts/{id}/detail."""
-        if not str(account_id).strip():
-            raise ValueError("ledger sdk: account_id is required")
-        path = "/ledger/accounts/" + urllib.parse.quote(str(account_id), safe="") + "/detail"
-        return self._request("GET", path)
 
     # --- internals ---
 

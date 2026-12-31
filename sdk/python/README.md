@@ -1,8 +1,8 @@
 # Ledger Python SDK
 
 Synchronous HTTP client for the Ledger API. Standard library only — no
-third-party dependencies. Intended for the Python Execution Worker and other
-ledger callers.
+third-party dependencies. Intended for `../ibkr_proxy` (Python) to record
+trades.
 
 ## Install
 
@@ -79,11 +79,6 @@ client.record_snapshot(
         "captured_at": "2026-12-22T21:00:00Z",
     }
 )
-
-# Reads.
-summary = client.portfolio_summary()
-detail = client.account_detail("U111111")
-health = client.health()
 ```
 
 ## Configuration
@@ -103,9 +98,6 @@ health = client.health()
 | `record_fill(fill)` | `POST` | `/ledger/fills` — idempotent on `exec_id` (`201`/`200`, `409` conflict, `404` unknown order) |
 | `sync_positions(account_id, positions)` | `POST` | `/ledger/positions/sync` — replaces the account's full position snapshot |
 | `record_snapshot(snapshot)` | `POST` | `/ledger/snapshots` |
-| `portfolio_summary()` | `GET` | `/ledger/portfolio/summary` |
-| `account_detail(account_id)` | `GET` | `/ledger/accounts/{id}/detail` — includes a derived `metrics` tearsheet block |
-| `health()` | `GET` | `/health` |
 
 All methods return the decoded JSON response as a `dict` and send the payload
 exactly as supplied (the caller owns field names, values and timestamps).

@@ -10,7 +10,7 @@ help:
 	@echo "  build             - Build backend binary and frontend production bundle"
 	@echo "  test              - Run backend, frontend and SDK tests (DB integration tests skip without a test DB)"
 	@echo "  test-integration  - Start compose mysql-test, run integration tests, tear it down"
-	@echo "  lint              - Vet and check formatting of backend and Go SDK"
+	@echo "  lint              - Vet and check formatting of backend"
 	@echo "  clean             - Remove build/cache artifacts"
 
 dev-backend:
@@ -25,7 +25,6 @@ build:
 
 test:
 	cd backend && go test ./...
-	cd sdk/go && go test ./...
 	cd frontend && npm test
 	cd sdk/python && python3 -m unittest discover -s tests
 
@@ -39,8 +38,6 @@ test-integration:
 lint:
 	cd backend && go vet ./...
 	@cd backend && test -z "$$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
-	cd sdk/go && go vet ./...
-	@cd sdk/go && test -z "$$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
 
 clean:
 	rm -rf backend/bin

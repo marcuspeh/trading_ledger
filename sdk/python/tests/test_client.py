@@ -164,26 +164,6 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(req["path"], "/ledger/snapshots")
         self.assertEqual(req["json"], snapshot)
 
-    def test_read_endpoints(self):
-        self.server.responses.extend(
-            [
-                {"body": {"status": "ready"}},
-                {"body": {"accounts": [], "totals": {}}},
-                {"body": {"account_id": "U 111", "snapshots": [], "orders": [], "fills": [], "positions": []}},
-            ]
-        )
-        client = self.client()
-        self.assertEqual(client.health()["status"], "ready")
-        self.assertEqual(client.portfolio_summary(), {"accounts": [], "totals": {}})
-        detail = client.account_detail("U 111")
-        self.assertEqual(detail["account_id"], "U 111")
-        reqs = self.requests()
-        self.assertEqual([r["method"] for r in reqs], ["GET", "GET", "GET"])
-        self.assertEqual(
-            [r["path"] for r in reqs],
-            ["/health", "/ledger/portfolio/summary", "/ledger/accounts/U%20111/detail"],
-        )
-
     def test_api_error(self):
         self.server.responses.append(
             {"status": 409, "body": {"error": "order_conflict", "message": "different qty"}}
@@ -195,12 +175,12 @@ class ClientTests(unittest.TestCase):
 
     def test_from_env_and_validation(self):
         self.server.responses.extend(
-            [{"body": {"status": "ready"}}, {"body": {"status": "ready"}}]
+            [{"status": 201, "body": {}}, {"status": 201, "body": {}}]
         )
         client = Client.from_env({"LEDGER_URL": self.base_url + "/", "LEDGER_TIMEOUT": "500ms"})
-        self.assertEqual(client.health()["status"], "ready")
+        client.record_order({"client_order_id": "c1"})
         client2 = Client.from_env({"LEDGER_URL": self.base_url, "LEDGER_TIMEOUT": "2.5"})
-        self.assertEqual(client2.health()["status"], "ready")
+        client2.record_order({"client_order_id": "c2"})
         with self.assertRaises(ValueError):
             Client("")
         with self.assertRaises(ValueError):
@@ -210,10 +190,11 @@ class ClientTests(unittest.TestCase):
                 {"LEDGER_URL": self.base_url, "LEDGER_TIMEOUT": "not-a-duration"}
             )
         with self.assertRaises(ValueError):
-            self.client().account_detail("  ")
-        with self.assertRaises(ValueError):
             self.client().sync_positions("", [])
         self.assertEqual(len(self.requests()), 2)
+        self.assertEqual(
+            [r["path"] for r in self.requests()], ["/ledger/orders", "/ledger/orders"]
+        )
 
 
 if __name__ == "__main__":

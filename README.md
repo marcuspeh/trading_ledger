@@ -31,8 +31,9 @@ Trading Dashboard UI. It never places or modifies orders.
 
 ```text
 trading_ledger/
-├── backend/        # Go ledger service (Dockerfile, docker-compose.yml, .env.example, tests/)
-├── frontend/       # Vite React dashboard UI (Dockerfile, docker-compose.yml, nginx.conf)
+├── docker-compose.yml  # Backend + frontend stack
+├── backend/        # Go ledger service (Dockerfile, .env.example, tests/)
+├── frontend/       # Vite React dashboard UI (Dockerfile, nginx.conf)
 ├── sdk/
 │   ├── go/         # Go client for the ledger API
 │   └── python/     # Python client for the ledger API
@@ -114,12 +115,12 @@ make dev-backend
 make dev-frontend
 ```
 
-Containers (each service has its own Dockerfile + compose file):
+Containers (one compose file at the repo root builds both services):
 
 ```bash
-docker network create trading-net   # shared with MySQL and the frontend
-cd backend && cp .env.example .env && docker compose up -d --build
-cd frontend && docker compose up -d --build
+docker network create trading-net   # shared with MySQL
+cp .env.example .env                # then edit MYSQL_* etc.
+docker compose up -d --build        # starts backend + frontend
 ```
 
 The backend image healthchecks `GET /health`; the frontend nginx proxies

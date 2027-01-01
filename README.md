@@ -117,7 +117,7 @@ make dev-frontend
 Containers (each service has its own Dockerfile + compose file):
 
 ```bash
-docker network create trade-tracker-net   # backend still needs spending-tracker-net (MySQL)
+docker network create trading-net   # shared with MySQL and the frontend
 cd backend && cp .env.example .env && docker compose up -d --build
 cd frontend && docker compose up -d --build
 ```

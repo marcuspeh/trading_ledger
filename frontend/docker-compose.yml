@@ -10,7 +10,7 @@
 # Run from frontend/:
 #
 #   # Option A — full stack in docker (backend container `trade_tracker` on
-#   # the trade-tracker-net network):
+#   # the trading-net network):
 #   docker compose up -d --build
 #
 #   # Option B — backend running directly on the host. Point the proxy
@@ -57,8 +57,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
-      - trade-tracker-net
+      - trading-net
 
 networks:
-  trade-tracker-net:
+  trading-net:
     external: true

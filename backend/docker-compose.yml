@@ -4,13 +4,13 @@
 #
 # - Builds only the backend image (Go binary compiled into the image; rebuild
 #   to pick up code changes — no source bind-mount).
-# - Requires the existing shared MySQL on `spending-tracker-net` with schema
+# - Requires the existing shared MySQL on `trading-net` with schema
 #   `trade_tracker` and the configured user created (migrations do not create
 #   databases). `.env` in this directory is loaded automatically for
 #   interpolation; copy .env.example to .env and fill in MYSQL_*.
-# - Requires external docker networks: spending-tracker-net (MySQL),
-#   trade-tracker-net (frontend).
-#   Create the last one with: docker network create trade-tracker-net
+# - Requires external docker network `trading-net`, shared with the frontend
+#   and the shared MySQL/Mongo infra containers.
+#   Create it with: docker network create trading-net
 #
 # Host port / bind:
 #   BACKEND_BIND        Host IP to bind, default 127.0.0.1 (loopback-only).
@@ -47,11 +47,8 @@ services:
     # so `docker run` and compose share the same probe.
 
     networks:
-      - spending-tracker-net
-      - trade-tracker-net
+      - trading-net
 
 networks:
-  spending-tracker-net:
-    external: true
-  trade-tracker-net:
+  trading-net:
     external: true

@@ -1,7 +1,7 @@
 .PHONY: help dev-backend dev-frontend build test test-integration lint clean
 
 # Default DSN for the compose test database (backend/docker-compose.test.yml).
-TEST_MYSQL_DSN ?= trade_tracker:trade_tracker_password@tcp(127.0.0.1:3307)/trade_tracker_test?parseTime=true&loc=UTC&charset=utf8mb4&time_zone=%27%2B00%3A00%27
+TEST_MYSQL_DSN ?= trading_ledger:password@tcp(127.0.0.1:3307)/trading_ledger_test?parseTime=true&loc=UTC&charset=utf8mb4&time_zone=%27%2B00%3A00%27
 
 help:
 	@echo "Targets:"

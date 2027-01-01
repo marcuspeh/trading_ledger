@@ -8,7 +8,7 @@ Trading Dashboard UI. It never places or modifies orders.
 ## Architecture
 
 ```text
- ibkr_proxy (Python) ──▶ backend (Go, :8000) ──▶ MySQL 8 (`trade_tracker`)
+ ibkr_proxy (Python) ──▶ backend (Go, :8000) ──▶ MySQL 8 (`trading_ledger`)
   POST /ledger/orders          /ledger/*, GET /health
   POST /ledger/fills           (JSON, no auth)
   POST /ledger/positions/sync
@@ -25,7 +25,7 @@ Trading Dashboard UI. It never places or modifies orders.
   each account's equity curve, positions, orders and fills.
 - **`sdk/python/`** — standard-library-only synchronous Python client
   (`tracker`) for the ledger API, intended for `../ibkr_proxy`.
-- **MySQL** — existing shared MySQL 8 instance; schema `trade_tracker`.
+- **MySQL** — existing shared MySQL 8 instance; schema `trading_ledger`.
 
 ## Repository Layout
 
@@ -67,7 +67,7 @@ RFC 3339 UTC. Errors use `{"error": "...", "message": "...", "details": {...}}`.
 Schema lives in one migration:
 `backend/app/database/migrations/001_initial_schema.sql` — `orders`, `fills`,
 `positions`, `account_snapshots`. Migrations run automatically on backend
-startup; create the `trade_tracker` database and user beforehand (migrations do
+startup; create the `trading_ledger` database and user beforehand (migrations do
 not create databases).
 
 ## Prerequisites
@@ -76,7 +76,7 @@ not create databases).
 - **Node.js 20+ with npm** (frontend).
 - **Python 3.9+** (Python SDK; standard library only).
 - **Docker Engine + Compose v2** (container runbook and integration tests).
-- **MySQL 8** with the `trade_tracker` schema and a dedicated user.
+- **MySQL 8** with the `trading_ledger` schema and a dedicated user.
 - **Tailscale** (recommended) for private phone access to the dashboard.
 
 ## Configuration
@@ -87,8 +87,8 @@ Backend (`backend/.env.example`):
 |---|---|---|
 | `TRADE_TRACKER_PORT` | `8000` | HTTP listen port. |
 | `MYSQL_HOST` / `MYSQL_PORT` | `localhost` / `3306` | MySQL address. |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | `trade_tracker` / `trade_tracker_password` | MySQL credentials. |
-| `MYSQL_DATABASE` | `trade_tracker` | Schema name. |
+| `MYSQL_USER` / `MYSQL_PASSWORD` | `trading_ledger` / `password` | MySQL credentials. |
+| `MYSQL_DATABASE` | `trading_ledger` | Schema name. |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARN` or `ERROR`. |
 
 Frontend (`frontend/.env.example`):

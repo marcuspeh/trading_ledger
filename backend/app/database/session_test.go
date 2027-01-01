@@ -39,9 +39,9 @@ func testSettings() config.Settings {
 	return config.Settings{
 		MySQLHost:     "127.0.0.1",
 		MySQLPort:     3306,
-		MySQLUser:     "trade_tracker",
+		MySQLUser:     "trading_ledger",
 		MySQLPassword: "secret",
-		MySQLDatabase: "trade_tracker",
+		MySQLDatabase: "trading_ledger",
 	}
 }
 

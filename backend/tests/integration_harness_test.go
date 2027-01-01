@@ -31,7 +31,7 @@ import (
 // `go test ./...` / `make test` still passes on machines without MySQL/Docker.
 const (
 	testMySQLDSNEnv      = "TEST_MYSQL_DSN"
-	defaultTestMySQLDSN  = "trade_tracker:trade_tracker_password@tcp(127.0.0.1:3307)/trade_tracker_test?parseTime=true&loc=UTC&charset=utf8mb4&time_zone=%27%2B00%3A00%27"
+	defaultTestMySQLDSN  = "trading_ledger:password@tcp(127.0.0.1:3307)/trading_ledger_test?parseTime=true&loc=UTC&charset=utf8mb4&time_zone=%27%2B00%3A00%27"
 	testDBUnavailableMsg = "integration: MySQL test database not reachable; start backend/docker-compose.test.yml or set TEST_MYSQL_DSN"
 	probeTimeout         = 2 * time.Second
 )

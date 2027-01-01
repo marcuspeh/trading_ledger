@@ -5,7 +5,7 @@
 # - Builds only the backend image (Go binary compiled into the image; rebuild
 #   to pick up code changes — no source bind-mount).
 # - Requires the existing shared MySQL on `trading-net` with schema
-#   `trade_tracker` and the configured user created (migrations do not create
+#   `trading_ledger` and the configured user created (migrations do not create
 #   databases). `.env` in this directory is loaded automatically for
 #   interpolation; copy .env.example to .env and fill in MYSQL_*.
 # - Requires external docker network `trading-net`, shared with the frontend

@@ -18,9 +18,9 @@ const (
 	defaultPort          = 8000
 	defaultMySQLHost     = "localhost"
 	defaultMySQLPort     = 3306
-	defaultMySQLUser     = "trade_tracker"
-	defaultMySQLPassword = "trade_tracker_password"
-	defaultMySQLDatabase = "trade_tracker"
+	defaultMySQLUser     = "trading_ledger"
+	defaultMySQLPassword = "password"
+	defaultMySQLDatabase = "trading_ledger"
 	defaultLogLevel      = "INFO"
 )
 

@@ -18,9 +18,9 @@ func TestLoadDefaults(t *testing.T) {
 		Port:          8000,
 		MySQLHost:     "localhost",
 		MySQLPort:     3306,
-		MySQLUser:     "trade_tracker",
-		MySQLPassword: "trade_tracker_password",
-		MySQLDatabase: "trade_tracker",
+		MySQLUser:     "trading_ledger",
+		MySQLPassword: "password",
+		MySQLDatabase: "trading_ledger",
 		LogLevel:      "INFO",
 	}
 	if got != want {
@@ -90,12 +90,12 @@ func TestDSN(t *testing.T) {
 	s := Settings{
 		MySQLHost:     "mysql",
 		MySQLPort:     3306,
-		MySQLUser:     "trade_tracker",
+		MySQLUser:     "trading_ledger",
 		MySQLPassword: "p@ss:w/ord",
-		MySQLDatabase: "trade_tracker",
+		MySQLDatabase: "trading_ledger",
 	}
 	dsn := s.DSN()
-	for _, want := range []string{"p@ss:w/ord@tcp(mysql:3306)/trade_tracker", "parseTime=true", "loc=UTC", "charset=utf8mb4", "time_zone=%27%2B00%3A00%27"} {
+	for _, want := range []string{"p@ss:w/ord@tcp(mysql:3306)/trading_ledger", "parseTime=true", "loc=UTC", "charset=utf8mb4", "time_zone=%27%2B00%3A00%27"} {
 		if !strings.Contains(dsn, want) {
 			t.Errorf("DSN %q does not contain %q", dsn, want)
 		}

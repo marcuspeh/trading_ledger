@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	defaultPort          = 8000
+	defaultPort          = 6313
 	defaultMySQLHost     = "localhost"
 	defaultMySQLPort     = 3306
 	defaultMySQLUser     = "trading_ledger"

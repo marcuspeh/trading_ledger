@@ -65,7 +65,7 @@ def _truncate(text: str, limit: int) -> str:
 class Client:
     """Client for the Ledger & Control Plane API.
 
-    ``base_url`` is required (e.g. ``http://ledger:8000``); an empty value
+    ``base_url`` is required (e.g. ``http://trade_tracker:6313``); an empty value
     raises ``ValueError`` rather than silently dropping requests.
     """
 

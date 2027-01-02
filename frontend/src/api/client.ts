@@ -1,14 +1,19 @@
 import axios, { AxiosError } from "axios";
 
-// Resolve the API base URL at build time via VITE_API_URL. Default is the
-// same origin (empty baseURL): in dev Vite proxies /ledger to the backend
-// (vite.config.ts) and in prod nginx proxies /ledger/ to BACKEND_UPSTREAM.
+// Resolve the API base URL at build time via VITE_API_URL.
+//
+// Resolution order:
+//   1. import.meta.env.VITE_API_URL — set by .env / .env.local / shell /
+//      docker build-arg (see frontend/Dockerfile).
+//   2. Fallback to the relative "/api" path, which works in dev via the
+//      Vite proxy in vite.config.ts (which strips "/api" before forwarding
+//      to the backend) and in prod via the nginx proxy.
 function resolveBaseURL(): string {
   const raw = import.meta.env.VITE_API_URL;
   if (typeof raw === "string" && raw.trim().length > 0) {
     return raw.trim().replace(/\/+$/, "");
   }
-  return "";
+  return "/api";
 }
 
 export const apiClient = axios.create({

@@ -15,7 +15,7 @@ func TestLoadDefaults(t *testing.T) {
 		t.Fatalf("LoadFrom returned error: %v", err)
 	}
 	want := Settings{
-		Port:          8000,
+		Port:          6313,
 		MySQLHost:     "localhost",
 		MySQLPort:     3306,
 		MySQLUser:     "trading_ledger",

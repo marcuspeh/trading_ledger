@@ -85,7 +85,7 @@ client.record_snapshot(
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LEDGER_URL` | required | Ledger service root, e.g. `http://ledger:8000`. Empty raises `ValueError`. |
+| `LEDGER_URL` | required | Ledger service root, e.g. `http://trade_tracker:6313`. Empty raises `ValueError`. |
 | `LEDGER_TIMEOUT` | `5.0` | Per-request timeout (Go duration syntax such as `2s`/`500ms`, or plain seconds). Invalid values raise `ValueError`. |
 
 `Client(base_url, timeout=5.0)` accepts the same settings directly.

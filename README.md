@@ -8,13 +8,13 @@ Trading Dashboard UI. It never places or modifies orders.
 ## Architecture
 
 ```text
- ibkr_proxy (Python) ──▶ backend (Go, :8000) ──▶ MySQL 8 (`trading_ledger`)
+ ibkr_proxy (Python) ──▶ backend (Go, :6313) ──▶ MySQL 8 (`trading_ledger`)
   POST /ledger/orders          /ledger/*, GET /health
   POST /ledger/fills           (JSON, no auth)
   POST /ledger/positions/sync
   POST /ledger/snapshots
                                         ▲
- browser ──▶ frontend nginx ──/ledger/ proxy──┘
+ browser ──▶ frontend nginx ──/api/ proxy (strips /api)──┘
  (Portfolio + account detail)
 ```
 
@@ -86,7 +86,7 @@ Backend (`backend/.env.example`):
 
 | Variable | Default | Description |
 |---|---|---|
-| `TRADE_TRACKER_PORT` | `8000` | HTTP listen port. |
+| `TRADE_TRACKER_PORT` | `6313` | HTTP listen port. |
 | `MYSQL_HOST` / `MYSQL_PORT` | `localhost` / `3306` | MySQL address. |
 | `MYSQL_USER` / `MYSQL_PASSWORD` | `trading_ledger` / `password` | MySQL credentials. |
 | `MYSQL_DATABASE` | `trading_ledger` | Schema name. |
@@ -96,12 +96,11 @@ Frontend (`frontend/.env.example`):
 
 | Variable | Default | Description |
 |---|---|---|
-| `BACKEND_UPSTREAM` | `http://trade_tracker:8000/` | Backend URL nginx proxies `/ledger/*` to (runtime). |
-| `FRONTEND_BIND` / `FRONTEND_PORT` | `127.0.0.1` / `80` | Published host bind / port (the UI is unauthenticated). |
-| `VITE_API_URL` | empty (same origin) | Optional API base URL baked into the build. |
-| `VITE_DEV_API_TARGET` | `http://localhost:8000` | Dev-server proxy target for `/ledger`. |
+| `BACKEND_UPSTREAM` | `http://trade_tracker:6313/` | Backend URL nginx proxies `/api/*` to, with `/api` replaced by `/` (runtime). Keep the trailing slash. |
+| `VITE_API_URL` | `/api` | API base URL baked into the build (relative, same origin). |
+| `VITE_DEV_API_TARGET` | `http://localhost:6313` | Dev-server proxy target (strips `/api`). |
 
-SDK: `LEDGER_URL` (required, e.g. `http://ledger:8000`) and
+SDK: `LEDGER_URL` (required, e.g. `http://trade_tracker:6313`) and
 `LEDGER_TIMEOUT` (default `5s` / `5.0`). See
 [`sdk/python/README.md`](sdk/python/README.md).
 
@@ -111,7 +110,7 @@ SDK: `LEDGER_URL` (required, e.g. `http://ledger:8000`) and
 # Backend (uses backend/.env if present)
 make dev-backend
 
-# Frontend dev server (proxies /ledger to localhost:8000)
+# Frontend dev server (proxies /api to localhost:6313, stripping /api)
 make dev-frontend
 ```
 
@@ -123,8 +122,11 @@ cp .env.example .env                # then edit MYSQL_* etc.
 docker compose up -d --build        # starts backend + frontend
 ```
 
-The backend image healthchecks `GET /health`; the frontend nginx proxies
-`/ledger/` to `BACKEND_UPSTREAM`.
+The frontend is published on host port 5173 (all interfaces, matching
+`config_store`). The backend is not published to the host; it is reachable
+only on `trading-net` as `trade_tracker:6313`. The backend image healthchecks
+`GET /health`; the frontend nginx proxies `/api/*` to `BACKEND_UPSTREAM`,
+stripping the `/api` prefix.
 
 ## Dashboard
 
@@ -144,8 +146,10 @@ make lint
 
 ## Operational Notes
 
-- **No authentication:** keep the backend and frontend bind addresses loopback
-  or Tailscale-only.
+- **No authentication:** the frontend is published on host port 5173 on all
+  interfaces (matching `config_store`); restrict access with an upstream proxy
+  or firewall. The backend is not published to the host and is only reachable
+  on `trading-net`.
 - **Backend rebuilds:** the Go binary is compiled into the image; rebuild
   (`docker compose up -d --build`) after code changes.
 - **Not included (deferred by the architecture spec):** `/control/*/halt` and

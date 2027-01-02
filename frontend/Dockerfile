@@ -2,32 +2,29 @@
 #
 # Build-time args:
 #   VITE_API_URL  Base URL the browser hits for API requests. The default
-#                 (empty) is same-origin: the browser requests /ledger/...
-#                 and nginx proxies it to the backend over the docker
-#                 network (or host via `host.docker.internal`).
+#                 ("/api") is a relative path that nginx proxies to the
+#                 backend over the docker network (or host via
+#                 `host.docker.internal` — see docker-compose.yml), stripping
+#                 the /api prefix so /api/ledger/... reaches backend /ledger/...
 #
 # Runtime:
 #   - nginx serves the built SPA on container port 80.
-#   - /ledger/* is reverse-proxied to ${BACKEND_UPSTREAM} (envsubst'd into
-#     nginx.conf at container start) with the /ledger prefix preserved.
-#     The browser therefore only ever talks to a single origin and no
-#     CORS configuration is needed.
+#   - /api/* is reverse-proxied to ${BACKEND_UPSTREAM} (envsubst'd into
+#     nginx.conf at container start) so the browser only ever talks to a
+#     single origin and no CORS configuration is needed.
 #
 # Default runtime env (set in docker-compose.yml):
-#   BACKEND_UPSTREAM=http://trade_tracker:8000/
+#   BACKEND_UPSTREAM=http://trade_tracker:6313/
 # Override at `docker run` time with `-e BACKEND_UPSTREAM=...` to point
 # at a backend running on the host (e.g.
-# `http://host.docker.internal:8000/`; on Linux add
+# `http://host.docker.internal:6313/`; on Linux add
 # `--add-host=host.docker.internal:host-gateway` to `docker run`, while
-# docker-compose.yml maps it automatically). BACKEND_UPSTREAM must be
-# scheme://host[:port] with no path component; http:// or https:// is
-# required. Trailing slash(es) are stripped at container start, and the
-# container exits non-zero with an error if a path remains or the scheme
-# is missing, so the /api prefix is never rewritten away.
+# docker-compose.yml maps it automatically). Keep the trailing slash: nginx
+# uses it to replace the /api/ prefix with /.
 #
 # Image is HEALTHCHECK'd on GET / (the SPA index.html).
 
-ARG VITE_API_URL=
+ARG VITE_API_URL=/api
 
 FROM node:20-alpine AS build
 WORKDIR /app
@@ -52,7 +49,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Defaults baked into the runtime image. Override via `-e BACKEND_UPSTREAM=...`.
-ENV BACKEND_UPSTREAM=http://trade_tracker:8000/
+ENV BACKEND_UPSTREAM=http://trade_tracker:6313/
 
 # Healthcheck hits / on the SPA (index.html is served with 200).
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
@@ -60,13 +57,6 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
 
 EXPOSE 80
 
-# Validate and normalize BACKEND_UPSTREAM before envsubst: default empty to
-# http://trade_tracker:8000, require an http:// or https:// scheme, strip
-# trailing slash(es), and reject any remaining path component (anything after
-# scheme://host[:port] containing "/"). nginx's proxy_pass replaces the
-# matched location prefix (/ledger/) when its target carries a URI part — even
-# a lone "/" — so the template must be rendered with a bare scheme://host:port;
-# nginx then forwards the original /ledger/... URI unchanged. Then render
-# only ${BACKEND_UPSTREAM} into the nginx template (leaving nginx's own
-# $host / $remote_addr / $uri variables intact).
-CMD ["sh", "-ec", "upstream=\"${BACKEND_UPSTREAM:-http://trade_tracker:8000}\"; case \"$upstream\" in http://*|https://*) ;; *) echo \"ERROR: BACKEND_UPSTREAM must start with http:// or https:// (got '$upstream')\" >&2; exit 1 ;; esac; scheme=\"${upstream%%://*}\"; authority=\"${upstream#*://}\"; while [ \"${authority%/}\" != \"$authority\" ]; do authority=\"${authority%/}\"; done; case \"$authority\" in \"\"|*/*) echo \"ERROR: BACKEND_UPSTREAM must be scheme://host[:port] with no path component (got '$upstream')\" >&2; exit 1 ;; esac; export BACKEND_UPSTREAM=\"${scheme}://${authority}\"; envsubst '$BACKEND_UPSTREAM' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+# Render only ${BACKEND_UPSTREAM} into the nginx template (leaving nginx's
+# own $host / $remote_addr / $uri variables intact).
+CMD ["sh", "-c", "envsubst '$$BACKEND_UPSTREAM' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]

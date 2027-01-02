@@ -7,7 +7,7 @@
 #   runtime : alpine with ca-certificates + curl (healthcheck), non-root user.
 #
 # Runtime env is documented in .env.example and wired in docker-compose.yml.
-# The service listens on all interfaces on TRADE_TRACKER_PORT (default 8000);
+# The service listens on all interfaces on TRADE_TRACKER_PORT (default 6313);
 # GET /health pings MySQL (200 when ready, 503 otherwise).
 
 FROM golang:1.24-alpine AS build
@@ -39,10 +39,10 @@ COPY --from=build /out/trade_tracker /app/trade_tracker
 
 USER app
 
-EXPOSE 8000
+EXPOSE 6313
 
 # Health probe: GET /health pings MySQL and returns 503 when it is down.
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
-    CMD curl -fsS http://127.0.0.1:8000/health || exit 1
+    CMD curl -fsS http://127.0.0.1:6313/health || exit 1
 
 ENTRYPOINT ["/app/trade_tracker"]
